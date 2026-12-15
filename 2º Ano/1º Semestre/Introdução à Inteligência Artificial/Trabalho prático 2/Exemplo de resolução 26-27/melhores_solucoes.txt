@@ -1,0 +1,196 @@
+projets_10.txt | PL iteracoes | TC iter=1000 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | PL iteracoes | TC iter=10000 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | PL iteracoes | TC iter=50000 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | PL aceita iguais | TC aceita_iguais=0 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | PL aceita iguais | TC aceita_iguais=1 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | PL vizinhanca | TC viz=inverte | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | PL vizinhanca | TC viz=troca | beneficio 463 | projetos: 1 2 5 7 8 9 
+projets_10.txt | PL restricao | TC penalizacao | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | PL restricao | TC reparacao | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | PL iteracoes | RS iter=1000 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | PL iteracoes | RS iter=10000 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | PL iteracoes | RS iter=50000 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | PL aceita iguais | RS aceita_iguais=0 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | PL aceita iguais | RS aceita_iguais=1 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | PL vizinhanca | RS viz=inverte | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | PL vizinhanca | RS viz=troca | beneficio 463 | projetos: 1 2 5 7 8 9 
+projets_10.txt | PL restricao | RS penalizacao | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | PL restricao | RS reparacao | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | RS tmax | RS tmax=10 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | RS tmax | RS tmax=100 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | RS tmax | RS tmax=1000 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | RS tmin | RS tmin=0.01 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | RS tmin | RS tmin=1 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | RS tmin | RS tmin=10 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | RS alfa | RS alfa=0.99 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | RS alfa | RS alfa=0.999 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | RS alfa | RS alfa=0.9999 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG populacao | AG pop=20 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG populacao | AG pop=50 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG populacao | AG pop=100 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG populacao | AG pop=200 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG prob recombinacao | AG pr=0.5 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG prob recombinacao | AG pr=0.7 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG prob recombinacao | AG pr=0.9 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG prob mutacao | AG pm=0.001 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG prob mutacao | AG pm=0.01 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG prob mutacao | AG pm=0.05 | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG selecao | AG sel=torneio | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG selecao | AG sel=roleta | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG recombinacao | AG rec=um_ponto | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG recombinacao | AG rec=uniforme | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG mutacao | AG mut=inverte | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG mutacao | AG mut=troca | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG restricao | AG penalizacao | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | AG restricao | AG reparacao | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | Final | Melhor PL | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | Final | Melhor AG | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | Final | Hibrido1 TC pop inicial | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_10.txt | Final | Hibrido2 RS no melhor | beneficio 530 | projetos: 1 2 5 7 8 9 10 
+projets_30.txt | PL iteracoes | TC iter=1000 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | PL iteracoes | TC iter=10000 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | PL iteracoes | TC iter=50000 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | PL aceita iguais | TC aceita_iguais=0 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | PL aceita iguais | TC aceita_iguais=1 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | PL vizinhanca | TC viz=inverte | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | PL vizinhanca | TC viz=troca | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | PL restricao | TC penalizacao | beneficio 400 | projetos: 16 22 23 25 29 30 
+projets_30.txt | PL restricao | TC reparacao | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | PL iteracoes | RS iter=1000 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | PL iteracoes | RS iter=10000 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | PL iteracoes | RS iter=50000 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | PL aceita iguais | RS aceita_iguais=0 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | PL aceita iguais | RS aceita_iguais=1 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | PL vizinhanca | RS viz=inverte | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | PL vizinhanca | RS viz=troca | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | PL restricao | RS penalizacao | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | PL restricao | RS reparacao | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | RS tmax | RS tmax=10 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | RS tmax | RS tmax=100 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | RS tmax | RS tmax=1000 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | RS tmin | RS tmin=0.01 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | RS tmin | RS tmin=1 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | RS tmin | RS tmin=10 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | RS alfa | RS alfa=0.99 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | RS alfa | RS alfa=0.999 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | RS alfa | RS alfa=0.9999 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG populacao | AG pop=20 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG populacao | AG pop=50 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG populacao | AG pop=100 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG populacao | AG pop=200 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG prob recombinacao | AG pr=0.5 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG prob recombinacao | AG pr=0.7 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG prob recombinacao | AG pr=0.9 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG prob mutacao | AG pm=0.001 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG prob mutacao | AG pm=0.01 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG prob mutacao | AG pm=0.05 | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG selecao | AG sel=torneio | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG selecao | AG sel=roleta | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG recombinacao | AG rec=um_ponto | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG recombinacao | AG rec=uniforme | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG mutacao | AG mut=inverte | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG mutacao | AG mut=troca | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG restricao | AG penalizacao | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | AG restricao | AG reparacao | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | Final | Melhor PL | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | Final | Melhor AG | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | Final | Hibrido1 TC pop inicial | beneficio 429 | projetos: 5 23 25 28 30 
+projets_30.txt | Final | Hibrido2 RS no melhor | beneficio 429 | projetos: 5 23 25 28 30 
+projets_70.txt | PL iteracoes | TC iter=1000 | beneficio 775 | projetos: 7 9 19 23 31 43 45 50 57 60 65 
+projets_70.txt | PL iteracoes | TC iter=10000 | beneficio 775 | projetos: 7 9 19 23 31 43 45 50 57 60 65 
+projets_70.txt | PL iteracoes | TC iter=50000 | beneficio 775 | projetos: 7 9 19 23 31 43 45 50 57 60 65 
+projets_70.txt | PL aceita iguais | TC aceita_iguais=0 | beneficio 775 | projetos: 7 9 19 23 31 43 45 50 57 60 65 
+projets_70.txt | PL aceita iguais | TC aceita_iguais=1 | beneficio 775 | projetos: 7 9 19 23 31 43 45 50 57 60 65 
+projets_70.txt | PL vizinhanca | TC viz=inverte | beneficio 775 | projetos: 7 9 19 23 31 43 45 50 57 60 65 
+projets_70.txt | PL vizinhanca | TC viz=troca | beneficio 617 | projetos: 8 36 51 53 57 59 69 70 
+projets_70.txt | PL restricao | TC penalizacao | beneficio 732 | projetos: 7 8 14 16 17 26 51 54 57 59 70 
+projets_70.txt | PL restricao | TC reparacao | beneficio 775 | projetos: 7 9 19 23 31 43 45 50 57 60 65 
+projets_70.txt | PL iteracoes | RS iter=1000 | beneficio 697 | projetos: 7 9 31 53 57 59 61 67 69 70 
+projets_70.txt | PL iteracoes | RS iter=10000 | beneficio 752 | projetos: 9 10 19 27 31 44 59 60 69 70 
+projets_70.txt | PL iteracoes | RS iter=50000 | beneficio 752 | projetos: 9 10 19 27 31 44 59 60 69 70 
+projets_70.txt | PL aceita iguais | RS aceita_iguais=0 | beneficio 777 | projetos: 7 9 14 16 26 31 53 57 59 61 70 
+projets_70.txt | PL aceita iguais | RS aceita_iguais=1 | beneficio 752 | projetos: 9 10 19 27 31 44 59 60 69 70 
+projets_70.txt | PL vizinhanca | RS viz=inverte | beneficio 752 | projetos: 9 10 19 27 31 44 59 60 69 70 
+projets_70.txt | PL vizinhanca | RS viz=troca | beneficio 590 | projetos: 9 31 43 53 57 59 65 
+projets_70.txt | PL restricao | RS penalizacao | beneficio 805 | projetos: 7 9 16 17 31 43 45 50 53 57 65 
+projets_70.txt | PL restricao | RS reparacao | beneficio 752 | projetos: 9 10 19 27 31 44 59 60 69 70 
+projets_70.txt | RS tmax | RS tmax=10 | beneficio 773 | projetos: 7 9 14 16 17 31 43 53 57 59 65 
+projets_70.txt | RS tmax | RS tmax=100 | beneficio 752 | projetos: 9 10 19 27 31 44 59 60 69 70 
+projets_70.txt | RS tmax | RS tmax=1000 | beneficio 777 | projetos: 7 9 14 16 26 31 53 57 59 61 70 
+projets_70.txt | RS tmin | RS tmin=0.01 | beneficio 752 | projetos: 9 10 19 27 31 44 59 60 69 70 
+projets_70.txt | RS tmin | RS tmin=1 | beneficio 752 | projetos: 9 10 19 27 31 44 59 60 69 70 
+projets_70.txt | RS tmin | RS tmin=10 | beneficio 752 | projetos: 9 10 19 27 31 44 59 60 69 70 
+projets_70.txt | RS alfa | RS alfa=0.99 | beneficio 773 | projetos: 7 9 14 16 17 31 43 53 57 59 65 
+projets_70.txt | RS alfa | RS alfa=0.999 | beneficio 752 | projetos: 9 10 19 27 31 44 59 60 69 70 
+projets_70.txt | RS alfa | RS alfa=0.9999 | beneficio 777 | projetos: 7 9 14 16 26 31 53 57 59 61 70 
+projets_70.txt | AG populacao | AG pop=20 | beneficio 777 | projetos: 7 9 14 16 26 31 53 57 59 61 70 
+projets_70.txt | AG populacao | AG pop=50 | beneficio 805 | projetos: 7 9 16 17 31 43 45 50 53 57 65 
+projets_70.txt | AG populacao | AG pop=100 | beneficio 777 | projetos: 7 9 14 16 26 31 53 57 59 61 70 
+projets_70.txt | AG populacao | AG pop=200 | beneficio 805 | projetos: 7 9 16 17 31 43 45 50 53 57 65 
+projets_70.txt | AG prob recombinacao | AG pr=0.5 | beneficio 777 | projetos: 3 8 16 26 36 51 53 57 59 68 70 
+projets_70.txt | AG prob recombinacao | AG pr=0.7 | beneficio 777 | projetos: 7 9 14 16 26 31 53 57 59 61 70 
+projets_70.txt | AG prob recombinacao | AG pr=0.9 | beneficio 777 | projetos: 3 8 16 26 36 51 53 57 59 68 70 
+projets_70.txt | AG prob mutacao | AG pm=0.001 | beneficio 777 | projetos: 3 8 16 26 36 51 53 57 59 68 70 
+projets_70.txt | AG prob mutacao | AG pm=0.01 | beneficio 777 | projetos: 7 9 14 16 26 31 53 57 59 61 70 
+projets_70.txt | AG prob mutacao | AG pm=0.05 | beneficio 805 | projetos: 7 9 16 17 31 43 45 50 53 57 65 
+projets_70.txt | AG selecao | AG sel=torneio | beneficio 777 | projetos: 7 9 14 16 26 31 53 57 59 61 70 
+projets_70.txt | AG selecao | AG sel=roleta | beneficio 805 | projetos: 7 9 16 17 31 43 45 50 53 57 65 
+projets_70.txt | AG recombinacao | AG rec=um_ponto | beneficio 777 | projetos: 7 9 14 16 26 31 53 57 59 61 70 
+projets_70.txt | AG recombinacao | AG rec=uniforme | beneficio 777 | projetos: 7 9 14 16 26 31 53 57 59 61 70 
+projets_70.txt | AG mutacao | AG mut=inverte | beneficio 777 | projetos: 7 9 14 16 26 31 53 57 59 61 70 
+projets_70.txt | AG mutacao | AG mut=troca | beneficio 777 | projetos: 3 8 16 26 36 51 53 57 59 68 70 
+projets_70.txt | AG restricao | AG penalizacao | beneficio 794 | projetos: 7 9 14 17 31 32 43 45 49 53 57 65 
+projets_70.txt | AG restricao | AG reparacao | beneficio 777 | projetos: 7 9 14 16 26 31 53 57 59 61 70 
+projets_70.txt | Final | Melhor PL | beneficio 777 | projetos: 7 9 14 16 26 31 53 57 59 61 70 
+projets_70.txt | Final | Melhor AG | beneficio 805 | projetos: 7 9 16 17 31 43 45 50 53 57 65 
+projets_70.txt | Final | Hibrido1 TC pop inicial | beneficio 805 | projetos: 7 9 16 17 31 43 45 50 53 57 65 
+projets_70.txt | Final | Hibrido2 RS no melhor | beneficio 805 | projetos: 7 9 16 17 31 43 45 50 53 57 65 
+projets_150.txt | PL iteracoes | TC iter=1000 | beneficio 2211 | projetos: 5 8 9 13 15 21 25 28 42 44 45 53 59 66 69 83 84 85 101 102 108 112 113 121 122 128 139 140 141 145 149 
+projets_150.txt | PL iteracoes | TC iter=10000 | beneficio 2211 | projetos: 5 8 9 13 15 21 25 28 42 44 45 53 59 66 69 83 84 85 101 102 108 112 113 121 122 128 139 140 141 145 149 
+projets_150.txt | PL iteracoes | TC iter=50000 | beneficio 2211 | projetos: 5 8 9 13 15 21 25 28 42 44 45 53 59 66 69 83 84 85 101 102 108 112 113 121 122 128 139 140 141 145 149 
+projets_150.txt | PL aceita iguais | TC aceita_iguais=0 | beneficio 2211 | projetos: 5 8 9 13 15 21 25 28 42 44 45 53 59 66 69 83 84 85 101 102 108 112 113 121 122 128 139 140 141 145 149 
+projets_150.txt | PL aceita iguais | TC aceita_iguais=1 | beneficio 2211 | projetos: 5 8 9 13 15 21 25 28 42 44 45 53 59 66 69 83 84 85 101 102 108 112 113 121 122 128 139 140 141 145 149 
+projets_150.txt | PL vizinhanca | TC viz=inverte | beneficio 2211 | projetos: 5 8 9 13 15 21 25 28 42 44 45 53 59 66 69 83 84 85 101 102 108 112 113 121 122 128 139 140 141 145 149 
+projets_150.txt | PL vizinhanca | TC viz=troca | beneficio 1735 | projetos: 13 15 21 28 35 42 45 55 72 82 83 86 102 121 122 128 140 141 145 149 
+projets_150.txt | PL restricao | TC penalizacao | beneficio 1744 | projetos: 9 19 22 27 33 39 45 47 53 56 68 69 73 78 82 84 87 88 101 111 115 120 121 122 125 129 130 143 145 148 
+projets_150.txt | PL restricao | TC reparacao | beneficio 2211 | projetos: 5 8 9 13 15 21 25 28 42 44 45 53 59 66 69 83 84 85 101 102 108 112 113 121 122 128 139 140 141 145 149 
+projets_150.txt | PL iteracoes | RS iter=1000 | beneficio 2085 | projetos: 5 8 13 15 21 28 29 35 42 44 45 59 66 72 83 84 85 86 102 107 108 113 121 128 140 141 145 149 
+projets_150.txt | PL iteracoes | RS iter=10000 | beneficio 2319 | projetos: 5 8 9 13 15 21 25 28 35 42 44 45 53 59 66 71 72 83 84 85 86 101 102 112 113 121 122 128 140 141 145 149 
+projets_150.txt | PL iteracoes | RS iter=50000 | beneficio 2319 | projetos: 5 8 9 13 15 21 25 28 35 42 44 45 53 59 66 71 72 83 84 85 86 101 102 112 113 121 122 128 140 141 145 149 
+projets_150.txt | PL aceita iguais | RS aceita_iguais=0 | beneficio 2319 | projetos: 5 8 9 13 15 21 25 28 35 42 44 45 53 59 66 71 72 83 84 85 86 101 102 112 113 121 122 128 140 141 145 149 
+projets_150.txt | PL aceita iguais | RS aceita_iguais=1 | beneficio 2319 | projetos: 5 8 9 13 15 21 25 28 35 42 44 45 53 59 66 71 72 83 84 85 86 101 102 112 113 121 122 128 140 141 145 149 
+projets_150.txt | PL vizinhanca | RS viz=inverte | beneficio 2319 | projetos: 5 8 9 13 15 21 25 28 35 42 44 45 53 59 66 71 72 83 84 85 86 101 102 112 113 121 122 128 140 141 145 149 
+projets_150.txt | PL vizinhanca | RS viz=troca | beneficio 1528 | projetos: 13 15 21 28 42 44 74 85 95 102 112 121 122 128 137 139 140 149 
+projets_150.txt | PL restricao | RS penalizacao | beneficio 2384 | projetos: 3 5 8 12 13 21 25 27 28 33 42 44 45 50 53 59 60 66 69 74 77 79 83 85 108 112 118 121 122 139 140 145 148 149 
+projets_150.txt | PL restricao | RS reparacao | beneficio 2319 | projetos: 5 8 9 13 15 21 25 28 35 42 44 45 53 59 66 71 72 83 84 85 86 101 102 112 113 121 122 128 140 141 145 149 
+projets_150.txt | RS tmax | RS tmax=10 | beneficio 2232 | projetos: 5 6 8 9 12 13 21 25 27 28 42 44 45 53 59 69 83 84 85 91 102 108 112 121 122 128 139 140 141 145 149 
+projets_150.txt | RS tmax | RS tmax=100 | beneficio 2319 | projetos: 5 8 9 13 15 21 25 28 35 42 44 45 53 59 66 71 72 83 84 85 86 101 102 112 113 121 122 128 140 141 145 149 
+projets_150.txt | RS tmax | RS tmax=1000 | beneficio 2319 | projetos: 5 8 9 13 15 21 25 28 35 42 44 45 53 59 66 71 72 83 84 85 86 101 102 112 113 121 122 128 140 141 145 149 
+projets_150.txt | RS tmin | RS tmin=0.01 | beneficio 2319 | projetos: 5 8 9 13 15 21 25 28 35 42 44 45 53 59 66 71 72 83 84 85 86 101 102 112 113 121 122 128 140 141 145 149 
+projets_150.txt | RS tmin | RS tmin=1 | beneficio 2319 | projetos: 5 8 9 13 15 21 25 28 35 42 44 45 53 59 66 71 72 83 84 85 86 101 102 112 113 121 122 128 140 141 145 149 
+projets_150.txt | RS tmin | RS tmin=10 | beneficio 2319 | projetos: 5 8 9 13 15 21 25 28 35 42 44 45 53 59 66 71 72 83 84 85 86 101 102 112 113 121 122 128 140 141 145 149 
+projets_150.txt | RS alfa | RS alfa=0.99 | beneficio 2288 | projetos: 5 8 9 12 13 21 25 27 28 42 44 45 53 59 66 69 83 84 85 101 102 108 112 118 121 122 128 139 140 141 145 149 
+projets_150.txt | RS alfa | RS alfa=0.999 | beneficio 2319 | projetos: 5 8 9 13 15 21 25 28 35 42 44 45 53 59 66 71 72 83 84 85 86 101 102 112 113 121 122 128 140 141 145 149 
+projets_150.txt | RS alfa | RS alfa=0.9999 | beneficio 2225 | projetos: 1 13 15 21 23 25 28 35 37 44 53 54 71 72 83 84 85 86 97 101 102 112 113 122 128 140 141 142 145 149 
+projets_150.txt | AG populacao | AG pop=20 | beneficio 2374 | projetos: 5 8 12 13 21 25 27 28 42 44 45 53 59 60 69 74 77 79 83 84 85 91 102 108 112 121 122 139 140 145 148 149 
+projets_150.txt | AG populacao | AG pop=50 | beneficio 2371 | projetos: 5 8 9 12 13 21 25 27 28 42 45 53 59 60 69 74 77 78 82 83 84 85 91 102 112 121 122 128 139 140 145 149 
+projets_150.txt | AG populacao | AG pop=100 | beneficio 2343 | projetos: 1 5 13 15 21 23 25 28 35 37 42 44 53 59 66 71 72 83 84 85 86 97 101 102 112 113 122 128 140 141 145 149 
+projets_150.txt | AG populacao | AG pop=200 | beneficio 2347 | projetos: 1 5 13 15 21 23 25 28 35 42 44 53 59 66 71 72 77 83 84 85 86 97 99 101 102 112 113 122 128 140 145 149 
+projets_150.txt | AG prob recombinacao | AG pr=0.5 | beneficio 2371 | projetos: 5 8 9 12 13 21 25 27 28 42 45 53 59 60 69 74 77 78 82 83 84 85 91 102 112 121 122 128 139 140 145 149 
+projets_150.txt | AG prob recombinacao | AG pr=0.7 | beneficio 2343 | projetos: 1 5 13 15 21 23 25 28 35 37 42 44 53 59 66 71 72 83 84 85 86 97 101 102 112 113 122 128 140 141 145 149 
+projets_150.txt | AG prob recombinacao | AG pr=0.9 | beneficio 2319 | projetos: 5 8 9 13 15 21 25 28 35 42 44 45 53 59 66 71 72 83 84 85 86 101 102 112 113 121 122 128 140 141 145 149 
+projets_150.txt | AG prob mutacao | AG pm=0.001 | beneficio 2339 | projetos: 6 8 9 12 13 21 25 27 28 44 45 53 54 59 60 69 73 74 83 84 85 91 102 112 121 122 128 139 140 145 147 149 
+projets_150.txt | AG prob mutacao | AG pm=0.01 | beneficio 2343 | projetos: 1 5 13 15 21 23 25 28 35 37 42 44 53 59 66 71 72 83 84 85 86 97 101 102 112 113 122 128 140 141 145 149 
+projets_150.txt | AG prob mutacao | AG pm=0.05 | beneficio 2319 | projetos: 5 8 9 13 15 21 25 28 35 42 44 45 53 59 66 71 72 83 84 85 86 101 102 112 113 121 122 128 140 141 145 149 
+projets_150.txt | AG selecao | AG sel=torneio | beneficio 2343 | projetos: 1 5 13 15 21 23 25 28 35 37 42 44 53 59 66 71 72 83 84 85 86 97 101 102 112 113 122 128 140 141 145 149 
+projets_150.txt | AG selecao | AG sel=roleta | beneficio 2331 | projetos: 5 8 9 13 15 21 25 28 29 35 42 44 45 59 66 71 72 83 84 85 86 101 102 107 112 113 121 128 140 141 145 149 
+projets_150.txt | AG recombinacao | AG rec=um_ponto | beneficio 2343 | projetos: 1 5 13 15 21 23 25 28 35 37 42 44 53 59 66 71 72 83 84 85 86 97 101 102 112 113 122 128 140 141 145 149 
+projets_150.txt | AG recombinacao | AG rec=uniforme | beneficio 2374 | projetos: 5 8 12 13 21 25 27 28 42 44 45 53 59 60 69 74 77 79 83 84 85 91 102 108 112 121 122 139 140 145 148 149 
+projets_150.txt | AG mutacao | AG mut=inverte | beneficio 2343 | projetos: 1 5 13 15 21 23 25 28 35 37 42 44 53 59 66 71 72 83 84 85 86 97 101 102 112 113 122 128 140 141 145 149 
+projets_150.txt | AG mutacao | AG mut=troca | beneficio 2339 | projetos: 6 8 9 12 13 21 25 27 28 44 45 53 54 59 60 69 73 74 83 84 85 91 102 112 121 122 128 139 140 145 147 149 
+projets_150.txt | AG restricao | AG penalizacao | beneficio 2180 | projetos: 8 9 12 21 27 45 49 53 54 56 59 60 69 73 74 82 84 87 90 91 102 121 125 127 139 140 143 145 147 148 149 150 
+projets_150.txt | AG restricao | AG reparacao | beneficio 2343 | projetos: 1 5 13 15 21 23 25 28 35 37 42 44 53 59 66 71 72 83 84 85 86 97 101 102 112 113 122 128 140 141 145 149 
+projets_150.txt | Final | Melhor PL | beneficio 2225 | projetos: 1 13 15 21 23 25 28 35 37 44 53 54 71 72 83 84 85 86 97 101 102 112 113 122 128 140 141 142 145 149 
+projets_150.txt | Final | Melhor AG | beneficio 2347 | projetos: 1 5 13 15 21 23 25 28 35 42 44 53 59 66 71 72 77 83 84 85 86 97 99 101 102 112 113 122 128 140 145 149 
+projets_150.txt | Final | Hibrido1 TC pop inicial | beneficio 2412 | projetos: 5 8 9 12 13 21 25 27 28 29 42 45 53 59 60 69 74 77 78 82 83 84 85 91 102 112 121 128 139 140 145 149 150 
+projets_150.txt | Final | Hibrido2 RS no melhor | beneficio 2347 | projetos: 1 5 13 15 21 23 25 28 35 42 44 53 59 66 71 72 77 83 84 85 86 97 99 101 102 112 113 122 128 140 145 149 
