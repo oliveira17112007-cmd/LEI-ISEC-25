@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UC Linguagens Script</title>
+
+    <!-- Import Map para carregar o React 19 como ES Modules -->
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@19",
+          "react-dom/client": "https://esm.sh/react-dom@19/client"
+        }
+      }
+    </script>
+    <!-- Babel (para compilar JSX no browser em desenvolvimento) -->
+    <script
+      crossorigin
+      src="https://unpkg.com/@babel/standalone/babel.min.js"
+    ></script>
+    <link rel="stylesheet" href="css/listComponent.css" />
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico" />
+    <style>
+      .logotipo {
+        width: 100px;
+        border-radius: 50%;
+        padding: 5px;
+        box-shadow: 0px 5px 25px 0px rgba(0, 0, 0, 0.5);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel" data-type="module" src="js/index.js"></script>
+  </body>
+</html>
