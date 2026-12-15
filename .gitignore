@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+.vs/
+.vscode/
+.idea/
+cmake-build-*/
+node_modules/
+*.exe
+*.o
+*.obj
+*.blend1
