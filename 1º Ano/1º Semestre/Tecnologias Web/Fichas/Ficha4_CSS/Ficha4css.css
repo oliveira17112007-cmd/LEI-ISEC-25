@@ -1,0 +1,49 @@
+body {
+    font-family: Georgia, serif;
+    color: #434027;
+}
+
+#TW{
+    border : 5px solid #C7C2A1 ;
+    background-color:  #FCFCF5;
+    text-align: justify;
+    padding: 0px 10px 
+}
+
+#TW p em {
+    text-decoration: underline;
+}
+
+.box-conteudo {
+    margin: 30px 10px  20px  0px; 
+    padding: 10px;
+    border: 1px inset #C7C2A1;
+    background-color: #F3F1DC;
+}
+
+.box-conteudo div h1 {
+    font-size: 20px;
+    margin: 0px;
+}
+
+#teorica li:first-child {
+    font-weight: bold;
+    font-style: italic;
+}
+
+body p:first-letter {
+    font-size: 30px;
+}
+
+a {
+    color:black;
+}
+a:hover {
+    color:white;
+    background-color:#FF7C35;
+    text-decoration: none;
+}
+
+[class^="destaque"] {
+    color: red;
+}

@@ -1,0 +1,20 @@
+W3C Process Document
+18 August 2025
+
+More details about this document
+
+This version:
+https://www.w3.org/policies/process/20250818/
+
+Abstract
+
+The mission of the World Wide Web Consortium (W3C) is making the web work, for everyone. W3C brings together global stakeholders to develop open standards that enable a World Wide Web that connects and empowers humanity. The W3C Process Document describes the organizational structure of W3C and processes, responsibilities and functions that enable W3C to accomplish its mission. This document does not describe the internal workings of the Team.
+
+For more information about the W3C mission and the history of W3C, please refer to About W3C.
+
+Status of this document
+
+This document is the 18 August 2025 Process.
+W3C, including all existing chartered groups, follows the most recent operative Process Document announced to the Membership.
+This document is developed by the Advisory Board’s Process Task Force working within the W3C Process Community Group (which anyone can join).
+A history of substantial changes from previous versions of the Process Document is provided.
