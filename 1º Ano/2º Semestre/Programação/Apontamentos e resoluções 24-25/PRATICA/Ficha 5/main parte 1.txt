@@ -1,0 +1,20 @@
+#include <stdio.h>
+#include "ponto.h"
+#include <math.h>
+int main(){
+
+    ponto2D p1 = {3, 5}, p2,p3 = {1,2};
+
+    printPonto(p1);
+
+    initPonto(&p2);
+    printPonto(p2);
+
+    movePonto(&p1, -4, -1);
+    printPonto(p1);
+    printf("Quadrante deste ponto: %d\n", quadrante(p1));
+    printf("Reta: %d \n",eReta(p1,p2,p3));
+    printf ("Distancia entre os 2 pontos : %d\n",distEuclidiana(p2,p3));
+
+
+    return 0;

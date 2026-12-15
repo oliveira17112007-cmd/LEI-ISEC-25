@@ -1,0 +1,123 @@
+// desafio 4
+eliminar os últimos nos da sublista e os clientes com 0 acessos
+   //eliminar ultimo no de cada cliente
+   pAcesso atual, anterior = NULL;
+    while (aux != NULL) {
+       atual = aux->lista;
+        if (atual == NULL) {
+            // nao faz nada
+        }else if(atual->prox == NULL) {
+            free(atual);
+            aux->lista = NULL;
+            aux->contador = 0;
+        } // so tem 1 no
+        else {
+            while (atual->prox != NULL) {
+                anterior = atual;
+                atual = atual->prox;
+            }
+            anterior->prox = NULL;
+            free(atual);
+            (aux->contador)--;
+        }
+        aux = aux->prox;
+    }
+
+ //eliminar clientes com 0 acessos
+    aux = lista;
+    pCliente aux2;
+    while (aux != NULL) {
+        aux2 = aux->prox;
+        if (aux->contador == 0) {
+            lista = eliminaCliente(lista,aux->id);
+        }
+        aux = aux2;
+    }
+=================//=================================
+Retirar acesso com -1 -1
+//eliminar acessos -1 -1
+    aux  =lista;
+    pAcesso auxi,temp,anterior = NULL;
+    while (aux != NULL) {
+        auxi = aux ->lista;
+        anterior = NULL;
+        while (auxi != NULL && auxi->out.h != -1) {
+            anterior = auxi;
+            auxi = auxi->prox;
+        }
+        if (auxi != NULL && auxi->out.h == -1) {
+            if(anterior == NULL) {
+                aux->lista = NULL;
+                aux->contador = 0;
+            }else {
+                anterior->prox = NULL;
+                (aux->contador)--;
+            }
+            free(auxi);
+        }
+        aux = aux->prox;
+    }
+======================//============
+//eliminar segundos Acessos
+    aux = lista;
+    pAcesso auxi,temp;
+    while (aux != NULL) {
+        auxi = aux->lista;
+        if (auxi != NULL && auxi->prox != NULL) {
+            temp = auxi->prox; //2 no
+            auxi->prox = temp->prox;
+            free(temp);
+            (aux->contador)--;
+        }
+        aux = aux->prox;
+    }
+===============//==================
+ // mostrar cliente com mais min ate as 17h
+    aux = lista;
+    pAcesso auxi;
+    int minutos, idM = -1, maisMin = 0,inMin,outMin,limMin;
+    while (aux != NULL) {
+        auxi = aux ->lista;
+        minutos = 0;
+        while (auxi != NULL) {
+            if (auxi->out.h != -1) {
+               inMin = auxi->in.h*60+auxi->in.m;
+                outMin = auxi->out.h*60+auxi->out.m;
+                limMin = 17*60;
+
+                if (outMin <= limMin) {
+                    minutos += inMin+outMin;
+                }else if (inMin < limMin){
+                    minutos = limMin-inMin;
+                }
+            }
+            auxi = auxi->prox;
+        }
+        if (minutos > maisMin) {
+            maisMin = minutos;
+            idM = aux->id;
+        }
+        aux = aux->prox;
+    }
+    printf( "\nCLiente com mais min tem id : %d",idM);
+====================//=====================
+3.
+ if (maiorNo->prox == NULL) {
+            return lista;
+        }
+        pno auxi = lista, ante = NULL;
+        while (auxi->prox != NULL) {
+           auxi = auxi->prox;
+        }
+
+        if (anteriorMaior == NULL) {
+            lista = maiorNo->prox;
+            auxi->prox = maiorNo;
+            maiorNo->prox = NULL;
+
+        }else {
+            anteriorMaior->prox = maiorNo->prox;
+            auxi->prox = maiorNo;
+            maiorNo->prox = NULL;
+        }
+ 
