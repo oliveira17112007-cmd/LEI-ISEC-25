@@ -1,0 +1,768 @@
+/* =====================================================================
+   Meta 4 - Script SQL (Oracle)
+   Tema: Sistema de Gestao para Escola de Surf e Aluguer de Equipamento
+   Turma pratica P2 - Grupo G58 - Conta Oracle BDG58
+   Martim Caniceiro (20XXXXXXXX), Pedro Miguel (20XXXXXXXX),
+   Rodrigo Oliveira (20XXXXXXXX), Bernardo Caldas (20XXXXXXXX)
+
+   Partes do script:
+     1. Remocao das tabelas anteriores (para poder correr varias vezes)
+     2. Criacao das 20 tabelas (chaves primarias, estrangeiras e restricoes)
+     3. Insercao dos dados de teste
+     4. Criacao das 5 vistas (com o enunciado em comentario)
+     5. Consulta das 5 vistas para verificacao
+   ===================================================================== */
+
+ALTER SESSION SET NLS_DATE_FORMAT = 'DD-MM-YYYY';
+
+/* ---------------------------------------------------------------------
+   1. REMOCAO DAS TABELAS ANTERIORES
+   --------------------------------------------------------------------- */
+BEGIN
+   FOR t IN (SELECT table_name FROM user_tables
+             WHERE table_name IN ('RECIBO','FATURA','INCLUI','ALUGUER','MANUTENCAO',
+                                  'ALOCA_AULA','PRESENCA_AULA','SEGURO_DESPORTIVO',
+                                  'MATRICULA','AULA','TURMA','LOCAL_PRAIA','POSSUI_CERT',
+                                  'CERTIFICACAO','FATO_NEOPRENE','PRANCHA','EQUIPAMENTO',
+                                  'FUNCIONARIO','PROFESSOR','PESSOA'))
+   LOOP
+      EXECUTE IMMEDIATE 'DROP TABLE ' || t.table_name || ' CASCADE CONSTRAINTS PURGE';
+   END LOOP;
+END;
+/
+
+/* ---------------------------------------------------------------------
+   2. CRIACAO DAS TABELAS
+   --------------------------------------------------------------------- */
+
+-- Pessoa: alunos, clientes de balcao, professores e funcionarios
+CREATE TABLE PESSOA (
+   ID_Pessoa         NUMBER(8)     NOT NULL,
+   NIF               VARCHAR2(9)   NOT NULL,
+   Nome              VARCHAR2(50)  NOT NULL,
+   Contacto          VARCHAR2(15),
+   Data_Nasc         DATE,
+   Grau_Experiencia  VARCHAR2(20),
+   CONSTRAINT PK_PESSOA PRIMARY KEY (ID_Pessoa),
+   CONSTRAINT UK_PESSOA_NIF UNIQUE (NIF),
+   CONSTRAINT CK_PESSOA_NIF CHECK (REGEXP_LIKE(NIF, '^[0-9]{9}$')),
+   CONSTRAINT CK_PESSOA_GRAU CHECK (Grau_Experiencia IN ('Iniciante','Intermedio','Avancado'))
+);
+
+-- Professor (E UM Pessoa)
+CREATE TABLE PROFESSOR (
+   ID_Pessoa          NUMBER(8)    NOT NULL,
+   Validade_Seg_Trab  DATE         NOT NULL,
+   Valor_Hora         NUMBER(6,2)  NOT NULL,
+   CONSTRAINT PK_PROFESSOR PRIMARY KEY (ID_Pessoa),
+   CONSTRAINT FK_PROFESSOR_PESSOA FOREIGN KEY (ID_Pessoa) REFERENCES PESSOA (ID_Pessoa),
+   CONSTRAINT CK_PROFESSOR_VALOR CHECK (Valor_Hora > 0)
+);
+
+-- Funcionario (E UM Pessoa)
+CREATE TABLE FUNCIONARIO (
+   ID_Pessoa  NUMBER(8)     NOT NULL,
+   Cargo      VARCHAR2(30)  NOT NULL,
+   Turno      VARCHAR2(20),
+   CONSTRAINT PK_FUNCIONARIO PRIMARY KEY (ID_Pessoa),
+   CONSTRAINT FK_FUNCIONARIO_PESSOA FOREIGN KEY (ID_Pessoa) REFERENCES PESSOA (ID_Pessoa),
+   CONSTRAINT CK_FUNCIONARIO_TURNO CHECK (Turno IN ('Manha','Tarde','Completo'))
+);
+
+CREATE TABLE CERTIFICACAO (
+   ID_Certificacao    NUMBER(4)     NOT NULL,
+   Entidade_Emissora  VARCHAR2(40)  NOT NULL,
+   Grau_Treinador     VARCHAR2(20)  NOT NULL,
+   CONSTRAINT PK_CERTIFICACAO PRIMARY KEY (ID_Certificacao)
+);
+
+-- Relacionamento N:M possui_cert (Professor - Certificacao)
+CREATE TABLE POSSUI_CERT (
+   ID_Pessoa        NUMBER(8)  NOT NULL,
+   ID_Certificacao  NUMBER(4)  NOT NULL,
+   Data_Obtencao    DATE       NOT NULL,
+   Data_Validade    DATE       NOT NULL,
+   CONSTRAINT PK_POSSUI_CERT PRIMARY KEY (ID_Pessoa, ID_Certificacao),
+   CONSTRAINT FK_POSSUI_CERT_PROFESSOR FOREIGN KEY (ID_Pessoa) REFERENCES PROFESSOR (ID_Pessoa),
+   CONSTRAINT FK_POSSUI_CERT_CERTIFICACAO FOREIGN KEY (ID_Certificacao) REFERENCES CERTIFICACAO (ID_Certificacao),
+   CONSTRAINT CK_POSSUI_CERT_DATAS CHECK (Data_Validade > Data_Obtencao)
+);
+
+CREATE TABLE LOCAL_PRAIA (
+   ID_Local        NUMBER(8)     NOT NULL,
+   Nome_Praia      VARCHAR2(40)  NOT NULL,
+   Concelho        VARCHAR2(30)  NOT NULL,
+   Tipo_Ondulacao  VARCHAR2(30),
+   CONSTRAINT PK_LOCAL_PRAIA PRIMARY KEY (ID_Local)
+);
+
+CREATE TABLE TURMA (
+   ID_Turma          NUMBER(5)     NOT NULL,
+   Grau_Dificuldade  VARCHAR2(20)  NOT NULL,
+   Limite_Vagas      NUMBER(3)     NOT NULL,
+   Data_Inicio       DATE          NOT NULL,
+   Data_Fim          DATE,
+   CONSTRAINT PK_TURMA PRIMARY KEY (ID_Turma),
+   CONSTRAINT CK_TURMA_GRAU CHECK (Grau_Dificuldade IN ('Iniciante','Intermedio','Avancado')),
+   CONSTRAINT CK_TURMA_VAGAS CHECK (Limite_Vagas > 0),
+   CONSTRAINT CK_TURMA_DATAS CHECK (Data_Fim IS NULL OR Data_Fim >= Data_Inicio)
+);
+
+-- O Oracle nao tem o tipo TIME: as horas ficam em texto no formato HH24:MI
+CREATE TABLE AULA (
+   ID_Aula       NUMBER(8)    NOT NULL,
+   ID_Turma      NUMBER(5)    NOT NULL,
+   ID_Local      NUMBER(8)    NOT NULL,
+   ID_Professor  NUMBER(8)    NOT NULL,
+   Data_Aula     DATE         NOT NULL,
+   Hora_Inicio   VARCHAR2(5)  NOT NULL,
+   Hora_Fim      VARCHAR2(5)  NOT NULL,
+   CONSTRAINT PK_AULA PRIMARY KEY (ID_Aula),
+   CONSTRAINT FK_AULA_TURMA FOREIGN KEY (ID_Turma) REFERENCES TURMA (ID_Turma),
+   CONSTRAINT FK_AULA_LOCAL_PRAIA FOREIGN KEY (ID_Local) REFERENCES LOCAL_PRAIA (ID_Local),
+   CONSTRAINT FK_AULA_PROFESSOR FOREIGN KEY (ID_Professor) REFERENCES PROFESSOR (ID_Pessoa),
+   CONSTRAINT CK_AULA_HORA_INI CHECK (REGEXP_LIKE(Hora_Inicio, '^([01][0-9]|2[0-3]):[0-5][0-9]$')),
+   CONSTRAINT CK_AULA_HORA_FIM CHECK (REGEXP_LIKE(Hora_Fim, '^([01][0-9]|2[0-3]):[0-5][0-9]$')),
+   CONSTRAINT CK_AULA_HORAS CHECK (Hora_Fim > Hora_Inicio)
+);
+
+CREATE TABLE MATRICULA (
+   ID_Matricula    NUMBER(8)     NOT NULL,
+   ID_Pessoa       NUMBER(8)     NOT NULL,
+   ID_Turma        NUMBER(5)     NOT NULL,
+   Data_Inscricao  DATE          NOT NULL,
+   Data_Conclusao  DATE,
+   Estado          VARCHAR2(20)  NOT NULL,
+   Grau_Atingido   VARCHAR2(20),
+   CONSTRAINT PK_MATRICULA PRIMARY KEY (ID_Matricula),
+   CONSTRAINT FK_MATRICULA_PESSOA FOREIGN KEY (ID_Pessoa) REFERENCES PESSOA (ID_Pessoa),
+   CONSTRAINT FK_MATRICULA_TURMA FOREIGN KEY (ID_Turma) REFERENCES TURMA (ID_Turma),
+   CONSTRAINT UK_MATRICULA_ALUNO_TURMA UNIQUE (ID_Pessoa, ID_Turma),
+   CONSTRAINT CK_MATRICULA_ESTADO CHECK (Estado IN ('Ativa','Concluida','Cancelada')),
+   CONSTRAINT CK_MATRICULA_GRAU CHECK (Grau_Atingido IN ('Iniciante','Intermedio','Avancado')),
+   CONSTRAINT CK_MATRICULA_DATAS CHECK (Data_Conclusao IS NULL OR Data_Conclusao >= Data_Inscricao)
+);
+
+-- Seguro desportivo: cada matricula esta coberta por um seguro (renovavel)
+CREATE TABLE SEGURO_DESPORTIVO (
+   Num_Apolice    VARCHAR2(20)  NOT NULL,
+   ID_Matricula   NUMBER(8)     NOT NULL,
+   Seguradora     VARCHAR2(40)  NOT NULL,
+   Data_Inicio    DATE          NOT NULL,
+   Data_Validade  DATE          NOT NULL,
+   CONSTRAINT PK_SEGURO_DESPORTIVO PRIMARY KEY (Num_Apolice),
+   CONSTRAINT FK_SEGURO_MATRICULA FOREIGN KEY (ID_Matricula) REFERENCES MATRICULA (ID_Matricula),
+   CONSTRAINT CK_SEGURO_DATAS CHECK (Data_Validade > Data_Inicio)
+);
+
+-- Relacionamento N:M regista_presenca (Matricula - Aula) com o atributo Assiduidade
+CREATE TABLE PRESENCA_AULA (
+   ID_Matricula  NUMBER(8)     NOT NULL,
+   ID_Aula       NUMBER(8)     NOT NULL,
+   Assiduidade   VARCHAR2(20)  NOT NULL,
+   CONSTRAINT PK_PRESENCA_AULA PRIMARY KEY (ID_Matricula, ID_Aula),
+   CONSTRAINT FK_PRESENCA_MATRICULA FOREIGN KEY (ID_Matricula) REFERENCES MATRICULA (ID_Matricula),
+   CONSTRAINT FK_PRESENCA_AULA FOREIGN KEY (ID_Aula) REFERENCES AULA (ID_Aula),
+   CONSTRAINT CK_PRESENCA_ASSIDUIDADE CHECK (Assiduidade IN ('Presente','Falta','Falta Justificada'))
+);
+
+CREATE TABLE EQUIPAMENTO (
+   ID_Equip    NUMBER(6)     NOT NULL,
+   Tipo_Equip  VARCHAR2(20)  NOT NULL,
+   Estado      VARCHAR2(20)  NOT NULL,
+   Preco_Hora  NUMBER(5,2)   NOT NULL,
+   CONSTRAINT PK_EQUIPAMENTO PRIMARY KEY (ID_Equip),
+   CONSTRAINT CK_EQUIP_TIPO CHECK (Tipo_Equip IN ('Prancha','Fato Neoprene')),
+   CONSTRAINT CK_EQUIP_ESTADO CHECK (Estado IN ('Disponivel','Alugado','Em Manutencao','Danificado')),
+   CONSTRAINT CK_EQUIP_PRECO CHECK (Preco_Hora > 0)
+);
+
+-- Prancha (E UM Equipamento)
+CREATE TABLE PRANCHA (
+   ID_Equip      NUMBER(6)     NOT NULL,
+   Tipo_Prancha  VARCHAR2(20)  NOT NULL,
+   Marca         VARCHAR2(30),
+   Tamanho       VARCHAR2(10)  NOT NULL,
+   CONSTRAINT PK_PRANCHA PRIMARY KEY (ID_Equip),
+   CONSTRAINT FK_PRANCHA_EQUIPAMENTO FOREIGN KEY (ID_Equip) REFERENCES EQUIPAMENTO (ID_Equip)
+);
+
+-- Fato_Neoprene (E UM Equipamento)
+CREATE TABLE FATO_NEOPRENE (
+   ID_Equip   NUMBER(6)     NOT NULL,
+   Tamanho    VARCHAR2(10)  NOT NULL,
+   Espessura  VARCHAR2(10)  NOT NULL,
+   Genero     VARCHAR2(10)  NOT NULL,
+   CONSTRAINT PK_FATO_NEOPRENE PRIMARY KEY (ID_Equip),
+   CONSTRAINT FK_FATO_EQUIPAMENTO FOREIGN KEY (ID_Equip) REFERENCES EQUIPAMENTO (ID_Equip),
+   CONSTRAINT CK_FATO_GENERO CHECK (Genero IN ('Masculino','Feminino','Unissexo'))
+);
+
+-- Relacionamento aloca_aula: material entregue a um aluno (matricula) numa aula
+CREATE TABLE ALOCA_AULA (
+   ID_Aula       NUMBER(8)  NOT NULL,
+   ID_Equip      NUMBER(6)  NOT NULL,
+   ID_Matricula  NUMBER(8)  NOT NULL,
+   CONSTRAINT PK_ALOCA_AULA PRIMARY KEY (ID_Aula, ID_Equip),
+   CONSTRAINT FK_ALOCA_AULA FOREIGN KEY (ID_Aula) REFERENCES AULA (ID_Aula),
+   CONSTRAINT FK_ALOCA_EQUIPAMENTO FOREIGN KEY (ID_Equip) REFERENCES EQUIPAMENTO (ID_Equip),
+   CONSTRAINT FK_ALOCA_MATRICULA FOREIGN KEY (ID_Matricula) REFERENCES MATRICULA (ID_Matricula)
+);
+
+CREATE TABLE MANUTENCAO (
+   ID_Manutencao    NUMBER(8)      NOT NULL,
+   ID_Equip         NUMBER(6)      NOT NULL,
+   ID_Funcionario   NUMBER(8)      NOT NULL,
+   Data_Entrada     DATE           NOT NULL,
+   Data_Saida       DATE,
+   Descricao_Danos  VARCHAR2(100)  NOT NULL,
+   Custo            NUMBER(7,2),
+   CONSTRAINT PK_MANUTENCAO PRIMARY KEY (ID_Manutencao),
+   CONSTRAINT FK_MANUTENCAO_EQUIPAMENTO FOREIGN KEY (ID_Equip) REFERENCES EQUIPAMENTO (ID_Equip),
+   CONSTRAINT FK_MANUTENCAO_FUNCIONARIO FOREIGN KEY (ID_Funcionario) REFERENCES FUNCIONARIO (ID_Pessoa),
+   CONSTRAINT CK_MANUTENCAO_DATAS CHECK (Data_Saida IS NULL OR Data_Saida >= Data_Entrada),
+   CONSTRAINT CK_MANUTENCAO_CUSTO CHECK (Custo >= 0)
+);
+
+-- Aluguer: Preco = valor total do aluguer (soma de Preco_Hora x Duracao_Prevista)
+CREATE TABLE ALUGUER (
+   ID_Aluguer         NUMBER(8)    NOT NULL,
+   ID_Pessoa          NUMBER(8)    NOT NULL,
+   ID_Funcionario     NUMBER(8)    NOT NULL,
+   Data_Hora_Inicio   DATE         NOT NULL,
+   Duracao_Prevista   NUMBER(4)    NOT NULL,
+   Data_Hora_Entrega  DATE,
+   Preco              NUMBER(7,2)  NOT NULL,
+   CONSTRAINT PK_ALUGUER PRIMARY KEY (ID_Aluguer),
+   CONSTRAINT FK_ALUGUER_PESSOA FOREIGN KEY (ID_Pessoa) REFERENCES PESSOA (ID_Pessoa),
+   CONSTRAINT FK_ALUGUER_FUNCIONARIO FOREIGN KEY (ID_Funcionario) REFERENCES FUNCIONARIO (ID_Pessoa),
+   CONSTRAINT CK_ALUGUER_DURACAO CHECK (Duracao_Prevista > 0),
+   CONSTRAINT CK_ALUGUER_PRECO CHECK (Preco > 0),
+   CONSTRAINT CK_ALUGUER_DATAS CHECK (Data_Hora_Entrega IS NULL OR Data_Hora_Entrega > Data_Hora_Inicio)
+);
+
+-- Relacionamento N:M inclui (Aluguer - Equipamento)
+CREATE TABLE INCLUI (
+   ID_Aluguer  NUMBER(8)  NOT NULL,
+   ID_Equip    NUMBER(6)  NOT NULL,
+   CONSTRAINT PK_INCLUI PRIMARY KEY (ID_Aluguer, ID_Equip),
+   CONSTRAINT FK_INCLUI_ALUGUER FOREIGN KEY (ID_Aluguer) REFERENCES ALUGUER (ID_Aluguer),
+   CONSTRAINT FK_INCLUI_EQUIPAMENTO FOREIGN KEY (ID_Equip) REFERENCES EQUIPAMENTO (ID_Equip)
+);
+
+-- Fatura: de um aluguer (no maximo uma por aluguer) OU de uma mensalidade (matricula).
+-- A ligacao Aluguer - Fatura fica so do lado da Fatura (sem referencia circular).
+CREATE TABLE FATURA (
+   Num_Fatura        NUMBER(8)     NOT NULL,
+   ID_Aluguer        NUMBER(8),
+   ID_Matricula      NUMBER(8),
+   Data_Emissao      DATE          NOT NULL,
+   Valor_Total       NUMBER(8,2)   NOT NULL,
+   Estado_Pagamento  VARCHAR2(20)  NOT NULL,
+   CONSTRAINT PK_FATURA PRIMARY KEY (Num_Fatura),
+   CONSTRAINT FK_FATURA_ALUGUER FOREIGN KEY (ID_Aluguer) REFERENCES ALUGUER (ID_Aluguer),
+   CONSTRAINT FK_FATURA_MATRICULA FOREIGN KEY (ID_Matricula) REFERENCES MATRICULA (ID_Matricula),
+   CONSTRAINT UK_FATURA_ALUGUER UNIQUE (ID_Aluguer),
+   CONSTRAINT CK_FATURA_VALOR CHECK (Valor_Total > 0),
+   CONSTRAINT CK_FATURA_ESTADO CHECK (Estado_Pagamento IN ('Pago','Pendente','Em Atraso')),
+   CONSTRAINT CK_FATURA_ORIGEM CHECK ((ID_Aluguer IS NOT NULL AND ID_Matricula IS NULL)
+                                   OR (ID_Aluguer IS NULL AND ID_Matricula IS NOT NULL))
+);
+
+CREATE TABLE RECIBO (
+   ID_Recibo       NUMBER(8)     NOT NULL,
+   Num_Fatura      NUMBER(8)     NOT NULL,
+   Data_Pagamento  DATE          NOT NULL,
+   Valor_Pago      NUMBER(8,2)   NOT NULL,
+   Metodo          VARCHAR2(20)  NOT NULL,
+   CONSTRAINT PK_RECIBO PRIMARY KEY (ID_Recibo),
+   CONSTRAINT FK_RECIBO_FATURA FOREIGN KEY (Num_Fatura) REFERENCES FATURA (Num_Fatura),
+   CONSTRAINT CK_RECIBO_VALOR CHECK (Valor_Pago > 0),
+   CONSTRAINT CK_RECIBO_METODO CHECK (Metodo IN ('Numerario','Multibanco','MB Way','Transferencia'))
+);
+
+/* ---------------------------------------------------------------------
+   3. INSERCAO DOS DADOS DE TESTE
+   --------------------------------------------------------------------- */
+
+-- PESSOA: 1-5 professores, 6-8 funcionarios, 9-20 alunos, 21-25 clientes de balcao
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (1, '213456781', 'Miguel Santos', '912345601', TO_DATE('1990-03-14','YYYY-MM-DD'), 'Avancado');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (2, '214567892', 'Ana Ferreira', '912345602', TO_DATE('1992-07-22','YYYY-MM-DD'), 'Avancado');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (3, '215678903', 'Tiago Lopes', '912345603', TO_DATE('1988-11-05','YYYY-MM-DD'), 'Avancado');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (4, '216789014', 'Sofia Martins', '912345604', TO_DATE('1995-01-30','YYYY-MM-DD'), 'Avancado');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (5, '217890125', 'Ricardo Alves', '912345605', TO_DATE('1985-06-18','YYYY-MM-DD'), 'Avancado');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (6, '218901236', 'Paula Gomes', '913456706', TO_DATE('1993-09-09','YYYY-MM-DD'), NULL);
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (7, '219012347', 'Nuno Pires', '913456707', TO_DATE('1987-04-12','YYYY-MM-DD'), 'Intermedio');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (8, '220123458', 'Carla Sousa', '913456708', TO_DATE('1980-12-01','YYYY-MM-DD'), NULL);
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (9, '231234569', 'Rui Moreira', '914567809', TO_DATE('2003-02-11','YYYY-MM-DD'), 'Intermedio');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (10, '232345670', 'Carlos Mendes', '914567810', TO_DATE('2001-08-27','YYYY-MM-DD'), 'Intermedio');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (11, '233456781', 'Marta Correia', '914567811', TO_DATE('2006-05-03','YYYY-MM-DD'), 'Iniciante');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (12, '234567892', 'Joana Teixeira', '914567812', TO_DATE('2004-10-19','YYYY-MM-DD'), 'Iniciante');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (13, '235678903', 'Diogo Ribeiro', '914567813', TO_DATE('2002-03-25','YYYY-MM-DD'), 'Intermedio');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (14, '236789014', 'Ines Carvalho', '914567814', TO_DATE('2008-07-07','YYYY-MM-DD'), 'Iniciante');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (15, '237890125', 'Pedro Rocha', '914567815', TO_DATE('1999-12-15','YYYY-MM-DD'), 'Avancado');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (16, '238901236', 'Beatriz Lima', '914567816', TO_DATE('2005-09-30','YYYY-MM-DD'), 'Iniciante');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (17, '239012347', 'Andre Costa', '914567817', TO_DATE('2000-06-02','YYYY-MM-DD'), 'Intermedio');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (18, '240123458', 'Catarina Nunes', '914567818', TO_DATE('2007-11-23','YYYY-MM-DD'), 'Iniciante');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (19, '241234569', 'Filipe Matos', '914567819', TO_DATE('1998-04-08','YYYY-MM-DD'), 'Avancado');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (20, '242345670', 'Rita Antunes', '914567820', TO_DATE('2009-01-17','YYYY-MM-DD'), 'Iniciante');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (21, '251234561', 'Hugo Barros', '915678921', TO_DATE('1996-02-28','YYYY-MM-DD'), 'Intermedio');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (22, '252345672', 'Luis Fernandes', '915678922', TO_DATE('1991-10-10','YYYY-MM-DD'), 'Iniciante');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (23, '253456783', 'Sara Pinto', '915678923', TO_DATE('2000-05-21','YYYY-MM-DD'), 'Avancado');
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (24, '254567894', 'Joao Vieira', '915678924', TO_DATE('1983-08-14','YYYY-MM-DD'), NULL);
+INSERT INTO PESSOA (ID_Pessoa, NIF, Nome, Contacto, Data_Nasc, Grau_Experiencia) VALUES (25, '255678905', 'Mariana Reis', '915678925', TO_DATE('1997-03-03','YYYY-MM-DD'), 'Iniciante');
+
+-- PROFESSOR
+INSERT INTO PROFESSOR (ID_Pessoa, Validade_Seg_Trab, Valor_Hora) VALUES (1, TO_DATE('2027-06-30','YYYY-MM-DD'), 25.0);
+INSERT INTO PROFESSOR (ID_Pessoa, Validade_Seg_Trab, Valor_Hora) VALUES (2, TO_DATE('2027-03-31','YYYY-MM-DD'), 22.5);
+INSERT INTO PROFESSOR (ID_Pessoa, Validade_Seg_Trab, Valor_Hora) VALUES (3, TO_DATE('2027-01-31','YYYY-MM-DD'), 25.0);
+INSERT INTO PROFESSOR (ID_Pessoa, Validade_Seg_Trab, Valor_Hora) VALUES (4, TO_DATE('2027-08-31','YYYY-MM-DD'), 27.5);
+INSERT INTO PROFESSOR (ID_Pessoa, Validade_Seg_Trab, Valor_Hora) VALUES (5, TO_DATE('2026-11-30','YYYY-MM-DD'), 20.0);
+
+-- FUNCIONARIO
+INSERT INTO FUNCIONARIO (ID_Pessoa, Cargo, Turno) VALUES (6, 'Rececionista', 'Manha');
+INSERT INTO FUNCIONARIO (ID_Pessoa, Cargo, Turno) VALUES (7, 'Tecnico de Material', 'Completo');
+INSERT INTO FUNCIONARIO (ID_Pessoa, Cargo, Turno) VALUES (8, 'Gerente', 'Tarde');
+
+-- CERTIFICACAO
+INSERT INTO CERTIFICACAO (ID_Certificacao, Entidade_Emissora, Grau_Treinador) VALUES (1, 'Federacao Portuguesa de Surf', 'Nivel 1');
+INSERT INTO CERTIFICACAO (ID_Certificacao, Entidade_Emissora, Grau_Treinador) VALUES (2, 'Federacao Portuguesa de Surf', 'Nivel 2');
+INSERT INTO CERTIFICACAO (ID_Certificacao, Entidade_Emissora, Grau_Treinador) VALUES (3, 'International Surfing Association', 'Nivel 1');
+INSERT INTO CERTIFICACAO (ID_Certificacao, Entidade_Emissora, Grau_Treinador) VALUES (4, 'International Surfing Association', 'Nivel 2');
+
+-- POSSUI_CERT
+INSERT INTO POSSUI_CERT (ID_Pessoa, ID_Certificacao, Data_Obtencao, Data_Validade) VALUES (1, 1, TO_DATE('2018-05-10','YYYY-MM-DD'), TO_DATE('2028-05-10','YYYY-MM-DD'));
+INSERT INTO POSSUI_CERT (ID_Pessoa, ID_Certificacao, Data_Obtencao, Data_Validade) VALUES (1, 2, TO_DATE('2021-06-15','YYYY-MM-DD'), TO_DATE('2027-06-15','YYYY-MM-DD'));
+INSERT INTO POSSUI_CERT (ID_Pessoa, ID_Certificacao, Data_Obtencao, Data_Validade) VALUES (2, 1, TO_DATE('2019-04-02','YYYY-MM-DD'), TO_DATE('2029-04-02','YYYY-MM-DD'));
+INSERT INTO POSSUI_CERT (ID_Pessoa, ID_Certificacao, Data_Obtencao, Data_Validade) VALUES (3, 3, TO_DATE('2017-09-20','YYYY-MM-DD'), TO_DATE('2027-09-20','YYYY-MM-DD'));
+INSERT INTO POSSUI_CERT (ID_Pessoa, ID_Certificacao, Data_Obtencao, Data_Validade) VALUES (3, 4, TO_DATE('2022-03-11','YYYY-MM-DD'), TO_DATE('2027-03-11','YYYY-MM-DD'));
+INSERT INTO POSSUI_CERT (ID_Pessoa, ID_Certificacao, Data_Obtencao, Data_Validade) VALUES (4, 2, TO_DATE('2020-07-01','YYYY-MM-DD'), TO_DATE('2028-07-01','YYYY-MM-DD'));
+INSERT INTO POSSUI_CERT (ID_Pessoa, ID_Certificacao, Data_Obtencao, Data_Validade) VALUES (5, 1, TO_DATE('2015-02-14','YYYY-MM-DD'), TO_DATE('2026-10-31','YYYY-MM-DD'));
+INSERT INTO POSSUI_CERT (ID_Pessoa, ID_Certificacao, Data_Obtencao, Data_Validade) VALUES (5, 3, TO_DATE('2016-05-05','YYYY-MM-DD'), TO_DATE('2027-05-05','YYYY-MM-DD'));
+
+-- LOCAL_PRAIA
+INSERT INTO LOCAL_PRAIA (ID_Local, Nome_Praia, Concelho, Tipo_Ondulacao) VALUES (1, 'Praia do Cabedelo', 'Figueira da Foz', 'Beach break');
+INSERT INTO LOCAL_PRAIA (ID_Local, Nome_Praia, Concelho, Tipo_Ondulacao) VALUES (2, 'Praia de Buarcos', 'Figueira da Foz', 'Point break');
+INSERT INTO LOCAL_PRAIA (ID_Local, Nome_Praia, Concelho, Tipo_Ondulacao) VALUES (3, 'Praia da Tocha', 'Cantanhede', 'Beach break');
+INSERT INTO LOCAL_PRAIA (ID_Local, Nome_Praia, Concelho, Tipo_Ondulacao) VALUES (4, 'Praia de Mira', 'Mira', 'Beach break');
+INSERT INTO LOCAL_PRAIA (ID_Local, Nome_Praia, Concelho, Tipo_Ondulacao) VALUES (5, 'Praia da Costa Nova', 'Ilhavo', 'Beach break (bancos de areia)');
+
+-- TURMA
+INSERT INTO TURMA (ID_Turma, Grau_Dificuldade, Limite_Vagas, Data_Inicio, Data_Fim) VALUES (1, 'Iniciante', 8, TO_DATE('2026-09-07','YYYY-MM-DD'), TO_DATE('2026-12-18','YYYY-MM-DD'));
+INSERT INTO TURMA (ID_Turma, Grau_Dificuldade, Limite_Vagas, Data_Inicio, Data_Fim) VALUES (2, 'Iniciante', 8, TO_DATE('2026-09-07','YYYY-MM-DD'), TO_DATE('2026-12-18','YYYY-MM-DD'));
+INSERT INTO TURMA (ID_Turma, Grau_Dificuldade, Limite_Vagas, Data_Inicio, Data_Fim) VALUES (3, 'Intermedio', 6, TO_DATE('2026-10-05','YYYY-MM-DD'), TO_DATE('2027-01-29','YYYY-MM-DD'));
+INSERT INTO TURMA (ID_Turma, Grau_Dificuldade, Limite_Vagas, Data_Inicio, Data_Fim) VALUES (4, 'Intermedio', 6, TO_DATE('2026-09-14','YYYY-MM-DD'), TO_DATE('2026-12-18','YYYY-MM-DD'));
+INSERT INTO TURMA (ID_Turma, Grau_Dificuldade, Limite_Vagas, Data_Inicio, Data_Fim) VALUES (5, 'Avancado', 4, TO_DATE('2026-10-12','YYYY-MM-DD'), TO_DATE('2026-12-18','YYYY-MM-DD'));
+INSERT INTO TURMA (ID_Turma, Grau_Dificuldade, Limite_Vagas, Data_Inicio, Data_Fim) VALUES (6, 'Iniciante', 8, TO_DATE('2026-03-02','YYYY-MM-DD'), TO_DATE('2026-06-26','YYYY-MM-DD'));
+
+-- AULA
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (1, 1, 1, 1, TO_DATE('2026-09-12','YYYY-MM-DD'), '10:00', '11:30');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (2, 1, 1, 1, TO_DATE('2026-10-10','YYYY-MM-DD'), '10:00', '11:30');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (3, 1, 2, 1, TO_DATE('2026-11-14','YYYY-MM-DD'), '10:00', '11:30');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (4, 1, 1, 1, TO_DATE('2026-12-12','YYYY-MM-DD'), '10:00', '11:30');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (5, 4, 2, 1, TO_DATE('2026-09-19','YYYY-MM-DD'), '15:00', '16:30');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (6, 4, 3, 1, TO_DATE('2026-11-21','YYYY-MM-DD'), '15:00', '16:30');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (7, 2, 4, 2, TO_DATE('2026-09-13','YYYY-MM-DD'), '09:30', '11:00');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (8, 2, 4, 2, TO_DATE('2026-10-11','YYYY-MM-DD'), '09:30', '11:00');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (9, 2, 5, 2, TO_DATE('2026-11-08','YYYY-MM-DD'), '09:30', '11:00');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (10, 2, 4, 2, TO_DATE('2026-12-13','YYYY-MM-DD'), '09:30', '11:00');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (11, 3, 2, 3, TO_DATE('2026-10-17','YYYY-MM-DD'), '14:00', '16:00');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (12, 3, 3, 3, TO_DATE('2026-11-07','YYYY-MM-DD'), '14:00', '16:00');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (13, 3, 2, 3, TO_DATE('2026-11-28','YYYY-MM-DD'), '14:00', '16:00');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (14, 3, 3, 3, TO_DATE('2026-12-19','YYYY-MM-DD'), '14:00', '16:00');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (15, 5, 2, 4, TO_DATE('2026-10-24','YYYY-MM-DD'), '08:30', '10:30');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (16, 5, 2, 4, TO_DATE('2026-11-21','YYYY-MM-DD'), '08:30', '10:30');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (17, 5, 3, 4, TO_DATE('2026-12-05','YYYY-MM-DD'), '08:30', '10:30');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (18, 6, 1, 5, TO_DATE('2026-04-11','YYYY-MM-DD'), '10:00', '11:30');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (19, 6, 1, 5, TO_DATE('2026-05-09','YYYY-MM-DD'), '10:00', '11:30');
+INSERT INTO AULA (ID_Aula, ID_Turma, ID_Local, ID_Professor, Data_Aula, Hora_Inicio, Hora_Fim) VALUES (20, 6, 4, 5, TO_DATE('2026-06-13','YYYY-MM-DD'), '10:00', '11:30');
+
+-- MATRICULA
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (1, 11, 1, TO_DATE('2026-09-01','YYYY-MM-DD'), NULL, 'Ativa', NULL);
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (2, 14, 1, TO_DATE('2026-09-02','YYYY-MM-DD'), NULL, 'Ativa', NULL);
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (3, 16, 1, TO_DATE('2026-09-03','YYYY-MM-DD'), NULL, 'Ativa', NULL);
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (4, 18, 1, TO_DATE('2026-09-04','YYYY-MM-DD'), NULL, 'Ativa', NULL);
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (5, 12, 2, TO_DATE('2026-09-01','YYYY-MM-DD'), NULL, 'Ativa', NULL);
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (6, 13, 2, TO_DATE('2026-09-02','YYYY-MM-DD'), NULL, 'Ativa', NULL);
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (7, 20, 2, TO_DATE('2026-09-05','YYYY-MM-DD'), NULL, 'Ativa', NULL);
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (8, 9, 3, TO_DATE('2026-09-28','YYYY-MM-DD'), NULL, 'Ativa', NULL);
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (9, 10, 3, TO_DATE('2026-09-29','YYYY-MM-DD'), NULL, 'Ativa', NULL);
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (10, 15, 3, TO_DATE('2026-09-30','YYYY-MM-DD'), NULL, 'Ativa', NULL);
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (11, 13, 3, TO_DATE('2026-10-01','YYYY-MM-DD'), NULL, 'Ativa', NULL);
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (12, 17, 4, TO_DATE('2026-09-08','YYYY-MM-DD'), NULL, 'Ativa', NULL);
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (13, 19, 4, TO_DATE('2026-09-09','YYYY-MM-DD'), NULL, 'Ativa', NULL);
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (14, 15, 5, TO_DATE('2026-10-05','YYYY-MM-DD'), NULL, 'Ativa', NULL);
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (15, 19, 5, TO_DATE('2026-10-06','YYYY-MM-DD'), NULL, 'Ativa', NULL);
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (16, 9, 6, TO_DATE('2026-02-20','YYYY-MM-DD'), TO_DATE('2026-06-26','YYYY-MM-DD'), 'Concluida', 'Intermedio');
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (17, 10, 6, TO_DATE('2026-02-21','YYYY-MM-DD'), TO_DATE('2026-06-26','YYYY-MM-DD'), 'Concluida', 'Intermedio');
+INSERT INTO MATRICULA (ID_Matricula, ID_Pessoa, ID_Turma, Data_Inscricao, Data_Conclusao, Estado, Grau_Atingido) VALUES (18, 12, 6, TO_DATE('2026-02-22','YYYY-MM-DD'), TO_DATE('2026-04-30','YYYY-MM-DD'), 'Cancelada', NULL);
+
+-- SEGURO_DESPORTIVO: cada seguro comeca na data de inscricao da matricula que cobre.
+-- A matricula 1 (Marta) nao tem seguro (por isso nao frequentou aulas); as matriculas 5, 6 e 11 tem o seguro caducado.
+-- A matricula 7 tem uma renovacao (duas apolices seguidas).
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0101', 2, 'Fidelidade', TO_DATE('2026-09-02','YYYY-MM-DD'), TO_DATE('2027-09-01','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0102', 3, 'Fidelidade', TO_DATE('2026-09-03','YYYY-MM-DD'), TO_DATE('2027-09-02','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0103', 4, 'Allianz', TO_DATE('2026-09-04','YYYY-MM-DD'), TO_DATE('2027-09-03','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0201', 5, 'Tranquilidade', TO_DATE('2026-09-01','YYYY-MM-DD'), TO_DATE('2026-11-30','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0202', 6, 'Allianz', TO_DATE('2026-09-02','YYYY-MM-DD'), TO_DATE('2026-10-14','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0203', 7, 'Fidelidade', TO_DATE('2026-09-05','YYYY-MM-DD'), TO_DATE('2026-10-31','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0204', 7, 'Fidelidade', TO_DATE('2026-11-01','YYYY-MM-DD'), TO_DATE('2027-10-31','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0301', 8, 'Ageas', TO_DATE('2026-09-28','YYYY-MM-DD'), TO_DATE('2027-09-27','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0302', 9, 'Ageas', TO_DATE('2026-09-29','YYYY-MM-DD'), TO_DATE('2027-09-28','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0303', 10, 'Allianz', TO_DATE('2026-09-30','YYYY-MM-DD'), TO_DATE('2027-09-29','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0304', 11, 'Allianz', TO_DATE('2026-10-01','YYYY-MM-DD'), TO_DATE('2026-11-30','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0401', 12, 'Fidelidade', TO_DATE('2026-09-08','YYYY-MM-DD'), TO_DATE('2027-09-07','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0402', 13, 'Tranquilidade', TO_DATE('2026-09-09','YYYY-MM-DD'), TO_DATE('2027-09-08','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0501', 14, 'Allianz', TO_DATE('2026-10-05','YYYY-MM-DD'), TO_DATE('2027-10-04','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0502', 15, 'Tranquilidade', TO_DATE('2026-10-06','YYYY-MM-DD'), TO_DATE('2027-10-05','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0601', 16, 'Ageas', TO_DATE('2026-02-20','YYYY-MM-DD'), TO_DATE('2027-02-19','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0602', 17, 'Ageas', TO_DATE('2026-02-21','YYYY-MM-DD'), TO_DATE('2027-02-20','YYYY-MM-DD'));
+INSERT INTO SEGURO_DESPORTIVO (Num_Apolice, ID_Matricula, Seguradora, Data_Inicio, Data_Validade) VALUES ('AP-2026-0603', 18, 'Fidelidade', TO_DATE('2026-02-22','YYYY-MM-DD'), TO_DATE('2027-02-21','YYYY-MM-DD'));
+
+-- PRESENCA_AULA: so esta Presente quem tem o seguro valido na data da aula
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (1, 1, 'Falta');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (2, 1, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (3, 1, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (4, 1, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (1, 2, 'Falta Justificada');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (2, 2, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (3, 2, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (4, 2, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (1, 3, 'Falta');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (2, 3, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (3, 3, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (4, 3, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (12, 5, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (13, 5, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (12, 6, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (13, 6, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (5, 7, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (6, 7, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (7, 7, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (5, 8, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (6, 8, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (7, 8, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (5, 9, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (6, 9, 'Falta');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (7, 9, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (8, 11, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (9, 11, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (10, 11, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (11, 11, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (8, 12, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (9, 12, 'Falta');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (10, 12, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (11, 12, 'Falta Justificada');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (8, 13, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (9, 13, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (10, 13, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (11, 13, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (14, 15, 'Falta');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (15, 15, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (14, 16, 'Falta Justificada');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (15, 16, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (14, 17, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (15, 17, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (16, 18, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (17, 18, 'Falta');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (18, 18, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (16, 19, 'Falta Justificada');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (17, 19, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (16, 20, 'Presente');
+INSERT INTO PRESENCA_AULA (ID_Matricula, ID_Aula, Assiduidade) VALUES (17, 20, 'Presente');
+
+-- EQUIPAMENTO: 1-12 pranchas, 13-20 fatos de neoprene
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (1, 'Prancha', 'Disponivel', 8);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (2, 'Prancha', 'Alugado', 8);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (3, 'Prancha', 'Disponivel', 8);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (4, 'Prancha', 'Disponivel', 8);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (5, 'Prancha', 'Em Manutencao', 12);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (6, 'Prancha', 'Disponivel', 12);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (7, 'Prancha', 'Disponivel', 10);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (8, 'Prancha', 'Danificado', 10);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (9, 'Prancha', 'Disponivel', 10);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (10, 'Prancha', 'Disponivel', 10);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (11, 'Prancha', 'Em Manutencao', 10);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (12, 'Prancha', 'Disponivel', 10);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (13, 'Fato Neoprene', 'Disponivel', 5);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (14, 'Fato Neoprene', 'Alugado', 5);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (15, 'Fato Neoprene', 'Disponivel', 5);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (16, 'Fato Neoprene', 'Em Manutencao', 5);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (17, 'Fato Neoprene', 'Disponivel', 5);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (18, 'Fato Neoprene', 'Disponivel', 5);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (19, 'Fato Neoprene', 'Danificado', 5);
+INSERT INTO EQUIPAMENTO (ID_Equip, Tipo_Equip, Estado, Preco_Hora) VALUES (20, 'Fato Neoprene', 'Disponivel', 5);
+
+-- PRANCHA
+INSERT INTO PRANCHA (ID_Equip, Tipo_Prancha, Marca, Tamanho) VALUES (1, 'Softboard', 'Torq', '8''0');
+INSERT INTO PRANCHA (ID_Equip, Tipo_Prancha, Marca, Tamanho) VALUES (2, 'Softboard', 'Torq', '8''0');
+INSERT INTO PRANCHA (ID_Equip, Tipo_Prancha, Marca, Tamanho) VALUES (3, 'Softboard', 'Softech', '7''6');
+INSERT INTO PRANCHA (ID_Equip, Tipo_Prancha, Marca, Tamanho) VALUES (4, 'Softboard', 'Softech', '7''6');
+INSERT INTO PRANCHA (ID_Equip, Tipo_Prancha, Marca, Tamanho) VALUES (5, 'Longboard', 'Bic', '9''0');
+INSERT INTO PRANCHA (ID_Equip, Tipo_Prancha, Marca, Tamanho) VALUES (6, 'Longboard', 'Bic', '9''2');
+INSERT INTO PRANCHA (ID_Equip, Tipo_Prancha, Marca, Tamanho) VALUES (7, 'Funboard', 'Torq', '7''2');
+INSERT INTO PRANCHA (ID_Equip, Tipo_Prancha, Marca, Tamanho) VALUES (8, 'Funboard', 'Torq', '7''2');
+INSERT INTO PRANCHA (ID_Equip, Tipo_Prancha, Marca, Tamanho) VALUES (9, 'Shortboard', 'Channel Islands', '6''0');
+INSERT INTO PRANCHA (ID_Equip, Tipo_Prancha, Marca, Tamanho) VALUES (10, 'Shortboard', 'Channel Islands', '6''2');
+INSERT INTO PRANCHA (ID_Equip, Tipo_Prancha, Marca, Tamanho) VALUES (11, 'Shortboard', 'Lost', '5''10');
+INSERT INTO PRANCHA (ID_Equip, Tipo_Prancha, Marca, Tamanho) VALUES (12, 'Shortboard', 'Lost', '6''0');
+
+-- FATO_NEOPRENE
+INSERT INTO FATO_NEOPRENE (ID_Equip, Tamanho, Espessura, Genero) VALUES (13, 'M', '3/2mm', 'Masculino');
+INSERT INTO FATO_NEOPRENE (ID_Equip, Tamanho, Espessura, Genero) VALUES (14, 'L', '3/2mm', 'Masculino');
+INSERT INTO FATO_NEOPRENE (ID_Equip, Tamanho, Espessura, Genero) VALUES (15, 'S', '3/2mm', 'Feminino');
+INSERT INTO FATO_NEOPRENE (ID_Equip, Tamanho, Espessura, Genero) VALUES (16, 'M', '4/3mm', 'Feminino');
+INSERT INTO FATO_NEOPRENE (ID_Equip, Tamanho, Espessura, Genero) VALUES (17, 'XS', '3/2mm', 'Unissexo');
+INSERT INTO FATO_NEOPRENE (ID_Equip, Tamanho, Espessura, Genero) VALUES (18, 'L', '4/3mm', 'Masculino');
+INSERT INTO FATO_NEOPRENE (ID_Equip, Tamanho, Espessura, Genero) VALUES (19, 'M', '4/3mm', 'Unissexo');
+INSERT INTO FATO_NEOPRENE (ID_Equip, Tamanho, Espessura, Genero) VALUES (20, 'S', '4/3mm', 'Feminino');
+
+-- ALOCA_AULA: so recebe material quem esteve Presente na aula
+INSERT INTO ALOCA_AULA (ID_Aula, ID_Equip, ID_Matricula) VALUES (1, 3, 2);
+INSERT INTO ALOCA_AULA (ID_Aula, ID_Equip, ID_Matricula) VALUES (1, 4, 3);
+INSERT INTO ALOCA_AULA (ID_Aula, ID_Equip, ID_Matricula) VALUES (1, 13, 4);
+INSERT INTO ALOCA_AULA (ID_Aula, ID_Equip, ID_Matricula) VALUES (2, 2, 2);
+INSERT INTO ALOCA_AULA (ID_Aula, ID_Equip, ID_Matricula) VALUES (2, 3, 3);
+INSERT INTO ALOCA_AULA (ID_Aula, ID_Equip, ID_Matricula) VALUES (2, 15, 4);
+INSERT INTO ALOCA_AULA (ID_Aula, ID_Equip, ID_Matricula) VALUES (3, 4, 2);
+INSERT INTO ALOCA_AULA (ID_Aula, ID_Equip, ID_Matricula) VALUES (3, 7, 3);
+INSERT INTO ALOCA_AULA (ID_Aula, ID_Equip, ID_Matricula) VALUES (3, 17, 4);
+INSERT INTO ALOCA_AULA (ID_Aula, ID_Equip, ID_Matricula) VALUES (7, 1, 5);
+INSERT INTO ALOCA_AULA (ID_Aula, ID_Equip, ID_Matricula) VALUES (7, 2, 6);
+INSERT INTO ALOCA_AULA (ID_Aula, ID_Equip, ID_Matricula) VALUES (7, 20, 7);
+INSERT INTO ALOCA_AULA (ID_Aula, ID_Equip, ID_Matricula) VALUES (11, 7, 8);
+INSERT INTO ALOCA_AULA (ID_Aula, ID_Equip, ID_Matricula) VALUES (11, 8, 9);
+INSERT INTO ALOCA_AULA (ID_Aula, ID_Equip, ID_Matricula) VALUES (11, 9, 10);
+INSERT INTO ALOCA_AULA (ID_Aula, ID_Equip, ID_Matricula) VALUES (11, 18, 11);
+
+-- MANUTENCAO: as manutencoes 5, 6 e 7 estao em curso (sem data de saida)
+INSERT INTO MANUTENCAO (ID_Manutencao, ID_Equip, ID_Funcionario, Data_Entrada, Data_Saida, Descricao_Danos, Custo) VALUES (1, 5, 7, TO_DATE('2026-06-02','YYYY-MM-DD'), TO_DATE('2026-06-09','YYYY-MM-DD'), 'Reparacao de fissura no nose', 35.0);
+INSERT INTO MANUTENCAO (ID_Manutencao, ID_Equip, ID_Funcionario, Data_Entrada, Data_Saida, Descricao_Danos, Custo) VALUES (2, 3, 7, TO_DATE('2026-07-20','YYYY-MM-DD'), TO_DATE('2026-07-23','YYYY-MM-DD'), 'Substituicao de quilhas', 20.0);
+INSERT INTO MANUTENCAO (ID_Manutencao, ID_Equip, ID_Funcionario, Data_Entrada, Data_Saida, Descricao_Danos, Custo) VALUES (3, 13, 7, TO_DATE('2026-08-05','YYYY-MM-DD'), TO_DATE('2026-08-12','YYYY-MM-DD'), 'Costura do fecho', 15.0);
+INSERT INTO MANUTENCAO (ID_Manutencao, ID_Equip, ID_Funcionario, Data_Entrada, Data_Saida, Descricao_Danos, Custo) VALUES (4, 8, 7, TO_DATE('2026-09-01','YYYY-MM-DD'), TO_DATE('2026-09-10','YYYY-MM-DD'), 'Reparacao de ding no tail', 40.0);
+INSERT INTO MANUTENCAO (ID_Manutencao, ID_Equip, ID_Funcionario, Data_Entrada, Data_Saida, Descricao_Danos, Custo) VALUES (5, 5, 7, TO_DATE('2026-11-30','YYYY-MM-DD'), NULL, 'Delaminacao da prancha', 60.0);
+INSERT INTO MANUTENCAO (ID_Manutencao, ID_Equip, ID_Funcionario, Data_Entrada, Data_Saida, Descricao_Danos, Custo) VALUES (6, 11, 7, TO_DATE('2026-12-02','YYYY-MM-DD'), NULL, 'Quilha partida', 25.0);
+INSERT INTO MANUTENCAO (ID_Manutencao, ID_Equip, ID_Funcionario, Data_Entrada, Data_Saida, Descricao_Danos, Custo) VALUES (7, 16, 7, TO_DATE('2026-12-04','YYYY-MM-DD'), NULL, 'Rasgo no joelho do fato', 18.0);
+
+-- ALUGUER: Preco = soma dos Preco_Hora do equipamento x Duracao_Prevista (horas); o aluguer 10 esta em curso
+INSERT INTO ALUGUER (ID_Aluguer, ID_Pessoa, ID_Funcionario, Data_Hora_Inicio, Duracao_Prevista, Data_Hora_Entrega, Preco) VALUES (1, 21, 6, TO_DATE('2026-07-15 10:00','YYYY-MM-DD HH24:MI'), 2, TO_DATE('2026-07-15 12:05','YYYY-MM-DD HH24:MI'), 26);
+INSERT INTO ALUGUER (ID_Aluguer, ID_Pessoa, ID_Funcionario, Data_Hora_Inicio, Duracao_Prevista, Data_Hora_Entrega, Preco) VALUES (2, 22, 6, TO_DATE('2026-07-18 14:00','YYYY-MM-DD HH24:MI'), 3, TO_DATE('2026-07-18 16:50','YYYY-MM-DD HH24:MI'), 30);
+INSERT INTO ALUGUER (ID_Aluguer, ID_Pessoa, ID_Funcionario, Data_Hora_Inicio, Duracao_Prevista, Data_Hora_Entrega, Preco) VALUES (3, 23, 8, TO_DATE('2026-07-25 09:00','YYYY-MM-DD HH24:MI'), 4, TO_DATE('2026-07-25 13:10','YYYY-MM-DD HH24:MI'), 60);
+INSERT INTO ALUGUER (ID_Aluguer, ID_Pessoa, ID_Funcionario, Data_Hora_Inicio, Duracao_Prevista, Data_Hora_Entrega, Preco) VALUES (4, 21, 6, TO_DATE('2026-08-20 15:00','YYYY-MM-DD HH24:MI'), 3, TO_DATE('2026-08-20 18:00','YYYY-MM-DD HH24:MI'), 39);
+INSERT INTO ALUGUER (ID_Aluguer, ID_Pessoa, ID_Funcionario, Data_Hora_Inicio, Duracao_Prevista, Data_Hora_Entrega, Preco) VALUES (5, 24, 6, TO_DATE('2026-08-22 10:00','YYYY-MM-DD HH24:MI'), 2, TO_DATE('2026-08-22 12:00','YYYY-MM-DD HH24:MI'), 34);
+INSERT INTO ALUGUER (ID_Aluguer, ID_Pessoa, ID_Funcionario, Data_Hora_Inicio, Duracao_Prevista, Data_Hora_Entrega, Preco) VALUES (6, 25, 8, TO_DATE('2026-09-05 11:00','YYYY-MM-DD HH24:MI'), 2, TO_DATE('2026-09-05 13:00','YYYY-MM-DD HH24:MI'), 26);
+INSERT INTO ALUGUER (ID_Aluguer, ID_Pessoa, ID_Funcionario, Data_Hora_Inicio, Duracao_Prevista, Data_Hora_Entrega, Preco) VALUES (7, 21, 6, TO_DATE('2026-10-03 10:00','YYYY-MM-DD HH24:MI'), 2, TO_DATE('2026-10-03 12:15','YYYY-MM-DD HH24:MI'), 24);
+INSERT INTO ALUGUER (ID_Aluguer, ID_Pessoa, ID_Funcionario, Data_Hora_Inicio, Duracao_Prevista, Data_Hora_Entrega, Preco) VALUES (8, 22, 8, TO_DATE('2026-10-17 16:00','YYYY-MM-DD HH24:MI'), 1, TO_DATE('2026-10-17 17:00','YYYY-MM-DD HH24:MI'), 10);
+INSERT INTO ALUGUER (ID_Aluguer, ID_Pessoa, ID_Funcionario, Data_Hora_Inicio, Duracao_Prevista, Data_Hora_Entrega, Preco) VALUES (9, 15, 6, TO_DATE('2026-11-14 09:00','YYYY-MM-DD HH24:MI'), 3, TO_DATE('2026-11-14 12:00','YYYY-MM-DD HH24:MI'), 45);
+INSERT INTO ALUGUER (ID_Aluguer, ID_Pessoa, ID_Funcionario, Data_Hora_Inicio, Duracao_Prevista, Data_Hora_Entrega, Preco) VALUES (10, 21, 6, TO_DATE('2026-12-10 09:00','YYYY-MM-DD HH24:MI'), 4, NULL, 52);
+
+-- INCLUI
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (1, 1);
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (1, 13);
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (2, 9);
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (3, 10);
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (3, 15);
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (4, 4);
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (4, 14);
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (5, 6);
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (5, 18);
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (6, 3);
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (6, 17);
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (7, 6);
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (8, 7);
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (9, 12);
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (9, 19);
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (10, 2);
+INSERT INTO INCLUI (ID_Aluguer, ID_Equip) VALUES (10, 14);
+
+-- FATURA: 1-9 sao faturas de alugueres, 10-30 sao mensalidades (matriculas)
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (1, 1, NULL, TO_DATE('2026-07-15','YYYY-MM-DD'), 26, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (2, 2, NULL, TO_DATE('2026-07-18','YYYY-MM-DD'), 30, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (3, 3, NULL, TO_DATE('2026-07-25','YYYY-MM-DD'), 60, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (4, 4, NULL, TO_DATE('2026-08-20','YYYY-MM-DD'), 39, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (5, 5, NULL, TO_DATE('2026-08-22','YYYY-MM-DD'), 34, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (6, 6, NULL, TO_DATE('2026-09-05','YYYY-MM-DD'), 26, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (7, 7, NULL, TO_DATE('2026-10-03','YYYY-MM-DD'), 24, 'Pendente');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (8, 8, NULL, TO_DATE('2026-10-17','YYYY-MM-DD'), 10, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (9, 9, NULL, TO_DATE('2026-11-14','YYYY-MM-DD'), 45, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (10, NULL, 8, TO_DATE('2026-10-01','YYYY-MM-DD'), 70, 'Em Atraso');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (11, NULL, 8, TO_DATE('2026-11-02','YYYY-MM-DD'), 70, 'Em Atraso');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (12, NULL, 9, TO_DATE('2026-10-01','YYYY-MM-DD'), 70, 'Em Atraso');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (13, NULL, 9, TO_DATE('2026-11-02','YYYY-MM-DD'), 70, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (14, NULL, 10, TO_DATE('2026-10-01','YYYY-MM-DD'), 70, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (15, NULL, 11, TO_DATE('2026-10-01','YYYY-MM-DD'), 70, 'Pendente');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (16, NULL, 1, TO_DATE('2026-09-01','YYYY-MM-DD'), 60, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (17, NULL, 1, TO_DATE('2026-12-01','YYYY-MM-DD'), 60, 'Pendente');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (18, NULL, 2, TO_DATE('2026-09-02','YYYY-MM-DD'), 60, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (19, NULL, 3, TO_DATE('2026-09-03','YYYY-MM-DD'), 60, 'Em Atraso');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (20, NULL, 4, TO_DATE('2026-09-04','YYYY-MM-DD'), 60, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (21, NULL, 5, TO_DATE('2026-09-01','YYYY-MM-DD'), 60, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (22, NULL, 6, TO_DATE('2026-09-02','YYYY-MM-DD'), 60, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (23, NULL, 7, TO_DATE('2026-12-01','YYYY-MM-DD'), 60, 'Pendente');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (24, NULL, 12, TO_DATE('2026-09-08','YYYY-MM-DD'), 70, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (25, NULL, 13, TO_DATE('2026-09-09','YYYY-MM-DD'), 70, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (26, NULL, 14, TO_DATE('2026-10-05','YYYY-MM-DD'), 80, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (27, NULL, 15, TO_DATE('2026-10-06','YYYY-MM-DD'), 80, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (28, NULL, 16, TO_DATE('2026-03-02','YYYY-MM-DD'), 60, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (29, NULL, 17, TO_DATE('2026-03-02','YYYY-MM-DD'), 60, 'Pago');
+INSERT INTO FATURA (Num_Fatura, ID_Aluguer, ID_Matricula, Data_Emissao, Valor_Total, Estado_Pagamento) VALUES (30, NULL, 18, TO_DATE('2026-03-02','YYYY-MM-DD'), 60, 'Pago');
+
+-- RECIBO: o ultimo recibo e um pagamento parcial de uma fatura Pendente
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (1, 1, TO_DATE('2026-07-15','YYYY-MM-DD'), 26, 'Multibanco');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (2, 2, TO_DATE('2026-07-18','YYYY-MM-DD'), 30, 'MB Way');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (3, 3, TO_DATE('2026-07-25','YYYY-MM-DD'), 60, 'Numerario');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (4, 4, TO_DATE('2026-08-20','YYYY-MM-DD'), 39, 'Multibanco');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (5, 5, TO_DATE('2026-08-22','YYYY-MM-DD'), 34, 'MB Way');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (6, 6, TO_DATE('2026-09-05','YYYY-MM-DD'), 26, 'Numerario');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (7, 8, TO_DATE('2026-10-17','YYYY-MM-DD'), 10, 'MB Way');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (8, 9, TO_DATE('2026-11-14','YYYY-MM-DD'), 45, 'Numerario');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (9, 13, TO_DATE('2026-11-07','YYYY-MM-DD'), 70, 'MB Way');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (10, 14, TO_DATE('2026-10-06','YYYY-MM-DD'), 70, 'Transferencia');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (11, 16, TO_DATE('2026-09-06','YYYY-MM-DD'), 60, 'Multibanco');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (12, 18, TO_DATE('2026-09-07','YYYY-MM-DD'), 60, 'Transferencia');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (13, 20, TO_DATE('2026-09-09','YYYY-MM-DD'), 60, 'Multibanco');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (14, 21, TO_DATE('2026-09-06','YYYY-MM-DD'), 60, 'MB Way');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (15, 22, TO_DATE('2026-09-07','YYYY-MM-DD'), 60, 'Transferencia');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (16, 24, TO_DATE('2026-09-13','YYYY-MM-DD'), 70, 'Multibanco');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (17, 25, TO_DATE('2026-09-14','YYYY-MM-DD'), 70, 'MB Way');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (18, 26, TO_DATE('2026-10-10','YYYY-MM-DD'), 80, 'Transferencia');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (19, 27, TO_DATE('2026-10-11','YYYY-MM-DD'), 80, 'Numerario');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (20, 28, TO_DATE('2026-03-07','YYYY-MM-DD'), 60, 'Multibanco');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (21, 29, TO_DATE('2026-03-07','YYYY-MM-DD'), 60, 'MB Way');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (22, 30, TO_DATE('2026-03-07','YYYY-MM-DD'), 60, 'Transferencia');
+INSERT INTO RECIBO (ID_Recibo, Num_Fatura, Data_Pagamento, Valor_Pago, Metodo) VALUES (23, 23, TO_DATE('2026-12-03','YYYY-MM-DD'), 30, 'MB Way');
+
+COMMIT;
+
+/* ---------------------------------------------------------------------
+   4. VISTAS
+   --------------------------------------------------------------------- */
+
+/* Vista 1 - VW_AULAS_PROFESSOR
+   Enunciado: Listar as aulas do professor Miguel Santos entre 01-09-2026 e
+   31-12-2026, com a data, o horario, a turma e o seu nivel, a praia, o concelho
+   e o numero de alunos com matricula ativa na turma, por ordem cronologica. */
+CREATE OR REPLACE VIEW VW_AULAS_PROFESSOR AS
+SELECT a.ID_Aula,
+       TO_CHAR(a.Data_Aula, 'DD-MM-YYYY') AS Data_Aula,
+       a.Hora_Inicio || ' - ' || a.Hora_Fim AS Horario,
+       t.ID_Turma,
+       t.Grau_Dificuldade AS Nivel,
+       l.Nome_Praia,
+       l.Concelho,
+       (SELECT COUNT(*)
+          FROM MATRICULA m
+         WHERE m.ID_Turma = t.ID_Turma
+           AND m.Estado = 'Ativa') AS Alunos_Ativos
+  FROM AULA a, TURMA t, LOCAL_PRAIA l, PESSOA p
+ WHERE a.ID_Turma = t.ID_Turma
+   AND a.ID_Local = l.ID_Local
+   AND a.ID_Professor = p.ID_Pessoa
+   AND UPPER(p.Nome) = 'MIGUEL SANTOS'
+   AND a.Data_Aula BETWEEN TO_DATE('01-09-2026','DD-MM-YYYY')
+                       AND TO_DATE('31-12-2026','DD-MM-YYYY')
+ ORDER BY a.Data_Aula, a.Hora_Inicio;
+
+/* Vista 2 - VW_EQUIP_INDISPONIVEL
+   Enunciado: Consultar o equipamento que esta Em Manutencao ou Danificado, com o
+   tipo, a descricao do artigo (tipo de prancha e marca, ou espessura do fato), o
+   estado, a data de entrada da manutencao em curso, o numero de manutencoes ja
+   feitas ao artigo e o custo total acumulado dessas manutencoes. */
+CREATE OR REPLACE VIEW VW_EQUIP_INDISPONIVEL AS
+SELECT e.ID_Equip,
+       e.Tipo_Equip,
+       CASE WHEN e.Tipo_Equip = 'Prancha'
+            THEN pr.Tipo_Prancha || ' ' || pr.Marca || ' ' || pr.Tamanho
+            ELSE 'Fato ' || f.Espessura || ' tamanho ' || f.Tamanho
+       END AS Descricao,
+       e.Estado,
+       (SELECT TO_CHAR(MAX(m2.Data_Entrada), 'DD-MM-YYYY')
+          FROM MANUTENCAO m2
+         WHERE m2.ID_Equip = e.ID_Equip
+           AND m2.Data_Saida IS NULL) AS Entrada_Manutencao_Atual,
+       COUNT(m.ID_Manutencao) AS Num_Manutencoes,
+       NVL(SUM(m.Custo), 0) AS Custo_Total
+  FROM EQUIPAMENTO e, PRANCHA pr, FATO_NEOPRENE f, MANUTENCAO m
+ WHERE e.ID_Equip = pr.ID_Equip (+)
+   AND e.ID_Equip = f.ID_Equip (+)
+   AND e.ID_Equip = m.ID_Equip (+)
+   AND e.Estado IN ('Em Manutencao', 'Danificado')
+ GROUP BY e.ID_Equip, e.Tipo_Equip, pr.Tipo_Prancha, pr.Marca, pr.Tamanho,
+          f.Espessura, f.Tamanho, e.Estado;
+
+/* Vista 3 - VW_ALUNOS_TURMA3_ATRASO
+   Enunciado: Listar os alunos inscritos na turma 3 que tem faturas de mensalidade
+   Em Atraso, com o contacto, o numero de faturas em atraso, o total em divida e a
+   data da fatura mais antiga, do maior para o menor valor em divida. */
+CREATE OR REPLACE VIEW VW_ALUNOS_TURMA3_ATRASO AS
+SELECT p.ID_Pessoa,
+       p.Nome,
+       p.Contacto,
+       COUNT(*) AS Faturas_Em_Atraso,
+       SUM(f.Valor_Total) AS Total_Divida,
+       TO_CHAR(MIN(f.Data_Emissao), 'DD-MM-YYYY') AS Fatura_Mais_Antiga
+  FROM PESSOA p, MATRICULA m, FATURA f
+ WHERE p.ID_Pessoa = m.ID_Pessoa
+   AND m.ID_Matricula = f.ID_Matricula
+   AND m.ID_Turma = 3
+   AND f.Estado_Pagamento = 'Em Atraso'
+ GROUP BY p.ID_Pessoa, p.Nome, p.Contacto
+ ORDER BY Total_Divida DESC;
+
+/* Vista 4 - VW_HISTORICO_ALUGUER_CLIENTE
+   Enunciado: Verificar o historico de alugueres do cliente Hugo Barros: data e
+   hora de inicio, duracao prevista, data de entrega (ou 'Em curso'), numero de
+   pecas e lista do equipamento alugado, funcionario que registou, preco do
+   aluguer, valor faturado e estado do pagamento, do mais recente para o mais antigo. */
+CREATE OR REPLACE VIEW VW_HISTORICO_ALUGUER_CLIENTE AS
+SELECT a.ID_Aluguer,
+       TO_CHAR(a.Data_Hora_Inicio, 'DD-MM-YYYY HH24:MI') AS Inicio,
+       a.Duracao_Prevista AS Duracao_Horas,
+       NVL(TO_CHAR(a.Data_Hora_Entrega, 'DD-MM-YYYY HH24:MI'), 'Em curso') AS Entrega,
+       (SELECT COUNT(*) FROM INCLUI i WHERE i.ID_Aluguer = a.ID_Aluguer) AS Num_Pecas,
+       (SELECT LISTAGG(e.Tipo_Equip || ' ' || e.ID_Equip, ', ')
+               WITHIN GROUP (ORDER BY e.ID_Equip)
+          FROM INCLUI i, EQUIPAMENTO e
+         WHERE i.ID_Equip = e.ID_Equip
+           AND i.ID_Aluguer = a.ID_Aluguer) AS Equipamento,
+       pf.Nome AS Funcionario,
+       a.Preco,
+       f.Valor_Total AS Valor_Faturado,
+       NVL(f.Estado_Pagamento, 'Por faturar') AS Estado_Pagamento
+  FROM ALUGUER a, PESSOA pc, PESSOA pf, FATURA f
+ WHERE a.ID_Pessoa = pc.ID_Pessoa
+   AND a.ID_Funcionario = pf.ID_Pessoa
+   AND a.ID_Aluguer = f.ID_Aluguer (+)
+   AND UPPER(pc.Nome) = 'HUGO BARROS'
+ ORDER BY a.Data_Hora_Inicio DESC;
+
+/* Vista 5 - VW_ALUNOS_SEGURO_INVALIDO
+   Enunciado: Listar os alunos com matricula ativa que nao tem seguro desportivo
+   nessa matricula ou cujo seguro mais recente ja caducou (data de hoje), com a
+   matricula, a turma, o nivel, a validade do seguro e a situacao. */
+CREATE OR REPLACE VIEW VW_ALUNOS_SEGURO_INVALIDO AS
+SELECT p.Nome,
+       m.ID_Matricula,
+       t.ID_Turma,
+       t.Grau_Dificuldade AS Nivel,
+       TO_CHAR(MAX(s.Data_Validade), 'DD-MM-YYYY') AS Validade_Seguro,
+       CASE WHEN MAX(s.Data_Validade) IS NULL THEN 'Sem seguro'
+            ELSE 'Seguro caducado' END AS Situacao
+  FROM PESSOA p, MATRICULA m, TURMA t, SEGURO_DESPORTIVO s
+ WHERE p.ID_Pessoa = m.ID_Pessoa
+   AND m.ID_Turma = t.ID_Turma
+   AND m.ID_Matricula = s.ID_Matricula (+)
+   AND m.Estado = 'Ativa'
+ GROUP BY p.Nome, m.ID_Matricula, t.ID_Turma, t.Grau_Dificuldade
+HAVING MAX(s.Data_Validade) IS NULL
+    OR MAX(s.Data_Validade) < TRUNC(SYSDATE)
+ ORDER BY p.Nome, m.ID_Matricula;
+
+/* ---------------------------------------------------------------------
+   5. CONSULTA DAS VISTAS (verificacao)
+   --------------------------------------------------------------------- */
+SELECT * FROM VW_AULAS_PROFESSOR;
+SELECT * FROM VW_EQUIP_INDISPONIVEL ORDER BY ID_Equip;
+SELECT * FROM VW_ALUNOS_TURMA3_ATRASO;
+SELECT * FROM VW_HISTORICO_ALUGUER_CLIENTE;
+SELECT * FROM VW_ALUNOS_SEGURO_INVALIDO;
