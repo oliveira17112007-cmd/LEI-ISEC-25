@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sicily by Car - Rent a Car in Lisbon</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Satisfy&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="header-wrapper">
+        <div class="header"> 
+            <div class="header1">
+                <img src="logo.png" alt="logo" class="logo-header"/>
+                
+                <button class="hamburger-btn" id="js-hamburger-btn">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div class="header-right">
+                    
+                    <div class="login-container desktop-element"> 
+                        <i class="fa-solid fa-user user-icon"></i>
+                        <div class="login-texts">
+                            <span class="reserved-text">RESERVED AREA</span> 
+                            <a href ="#" class="login-link">LOGIN</a>
+                        </div>
+                    </div>
+
+                    <div class="lang-selector desktop-element">
+                        <select class="language" id="language-select-desktop">
+                            <option value="gb">🇬🇧 United Kingdom</option>
+                            <option value="pt">🇵🇹 Portugal</option>
+                        </select>
+                    </div>
+
+                    <div class="lang-selector mobile-element">
+                        <select class="language-short" id="language-select-mobile">
+                            <option value="gb">GB</option>
+                            <option value="pt">PT</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+
+            <nav class="header2" id="js-main-menu">
+                <ul class="main-menu">
+                    <li><a href="#" class="homeheader">HOME</a></li>
+                    <li class="has-submenu">
+                        <a href="#">VEHICLES <i class="fa-solid fa-chevron-down" style="font-size: 12px; margin-left: 5px;"></i></a>
+                        <ul class="submenu">
+                            <li><a href="#">Economy</a></li>
+                            <li><a href="#">Convertible</a></li>
+                            <li><a href="#">SUV & 4x4</a></li>
+                            <li><a href="#">Vans</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="#">STATIONS</a></li>
+                    <li><a href="#">NEWS</a></li>
+                    <li><a href="#">OTHER SBC DESTINATIONS</a></li>
+                    <li><a href="#">CONTACTS</a></li>
+
+                    <li class="mobile-element login-menu-item">
+                        <a href="#">RESERVED AREA</a>
+                    </li>
+
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <div class="banner-container">
+        <img src="imgfundo1.png" alt="Banner Lisboa" class="banner-img" id="banner-rotativo">
+    
+        <div class="search-wrapper">
+            <form class="search-form" action="#" method="get" id="form-aluguer">
+                
+                <h2 class="search-title">SEARCH</h2>
+
+                <select class="form-control" name="local_levantamento">
+                    <option value="" hidden> Pickup Location</option>
+                    <option value="porto">Porto Aeroporto</option>
+                    <option value="lisboa">Lisboa Aeroporto</option>
+                    
+                </select>
+
+                <select class="form-control" name="categoria_veiculo">
+                    <option value="" hidden  >Vehicle Category</option>
+                    <option value="carro">Carro (Ligeiro)</option>
+                    <option value="carrinha">Carrinha (Comercial)</option>
+                </select>
+
+                <input class="form-control" type="text" name="data_levantamento" placeholder="Pickup Date" onfocus="(this.type='date')">
+                <input class="form-control" type="time" name="hora_levantamento" value="10:00">
+
+                <input class="form-control" type="text" name="data_devolucao" placeholder="Dropoff Date" onfocus="(this.type='date')">
+                <input class="form-control" type="time" name="hora_devolucao" value="10:00">
+
+                <select class="form-control dropoff-field is-hidden" name="local_devolucao">
+                    <option value="" hidden>Dropoff Location</option>
+                    <option value="porto">Porto Aeroporto</option>
+                    <option value="lisboa">Lisboa Aeroporto</option>
+                </select>
+                
+                <input class="form-control birth-date-field" type="text" name="data_nascimento" placeholder="DD-MM-YYYY" id="birth-date-input">
+
+                <div class="form-bottom-row">
+                    <div class="checkbox-wrapper-left">
+                        <input type="checkbox" id="toggle-dropoff">
+                        <label for="toggle-dropoff" class="checkbox-label">Return to different location</label>
+                    </div>
+
+                    <div class="label-wrapper-right">
+                        <label for="birth-date-input">Driver's date of birth</label>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <button type="submit" class="btn-search" form="form-aluguer">
+            Search <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+
+        <div class="barra-imagem"></div>
+    </div>
+
+    <div class="Fleet"> 
+        
+        <div class="barra-fleet"></div>
+        <h2 data-i18n="fleet.title">OUR FLEET</h2>
+
+        <div class="frota-grid" id="frota-container"></div>
+
+    </div>
+
+    <div class="news-section">
+        <div class="header-news-container">
+            <div class="barra-news"></div>
+            <div class="titulo-news-wrapper">
+                <h2>NEWS</h2>
+                <h5>LATEST NEWS</h5>
+            </div>
+        </div>
+
+        <div class="linha-news">
+            <div class="news-card">
+                <div class="text-news">
+                    <h4>A Day on the Troia Peninsula: wild beaches and ferry crossings</h4>
+                </div>
+                <img src="news1.jpg" alt="Troia Peninsula">
+            </div>
+
+            <div class="news-card">
+                <div class="text-news">
+                    <h4>Steering Toward the Sea: Discovering Ericeira with Sicily by Car</h4>
+                </div>
+                <img src="news2.jpg" alt="Ericeira">
+            </div>
+
+            <div class="news-card">
+                <div class="text-news">
+                    <h4>New stage in Iberia: Sicily by Car expands into Palma</h4>
+                </div>
+                <img src="news3.jpg" alt="Palma de Maiorca">
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-top">
+            <div class="footer-logo-container">
+                <img src="logo.png" alt="logo" class="footer-logo"/>
+                <span> © 2024 </span> 
+            </div>
+
+           <nav class="footer-links-primary">
+               <a href="#">COOKIES POLICY</a> 
+               <a href="#">PRIVACY</a> 
+               <a href="#">TERMS AND CONDITIONS</a> 
+               <a href="#">COMPLAINT BOOK</a> 
+               <a class="cookies-footer" href="#">Cookies Settings</a> 
+           </nav>
+        </div>
+
+        <div class="barra-footer"></div>
+
+        <div class="footer-bottom">
+            <a class="home-footer" href="#">HOME</a>
+            <a href="https://www.sicilybycar.pt/car">VEHICLES</a>
+            <a href="#">STATIONS</a>
+            <a href="#">NEWS</a>
+            <a href="#">COUNTER RATE</a>
+            <a href="#">EXTRAS AND COVERAGE</a>
+            <a href="#">WEB RENTAL CONDITIONS</a>
+            <a href="#">CONTACTS</a>
+            <a href="#">LOGIN</a>
+        </div>
+
+        <div class="social-icons">
+            <a class="facebook" href="#" target="_blank"><i class="fa-brands fa-facebook"></i></a>
+            <a class="youtube" href="#" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+            <a class="instagram" href="#" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+            <a class="linkedin" href="#" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
+        </div>
+    </footer>
+
+    <div id="modal-resultados" class="modal-overlay is-hidden">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Available Vehicles</h2>
+            <div class="modal-grid" id="modal-grid-resultados">
+                </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+
+
+</body>
+</html>
