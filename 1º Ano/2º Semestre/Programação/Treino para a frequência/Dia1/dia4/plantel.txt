@@ -1,0 +1,3 @@
+Rodrigo 10 15
+Rita 5 2
+Joao 7 12
