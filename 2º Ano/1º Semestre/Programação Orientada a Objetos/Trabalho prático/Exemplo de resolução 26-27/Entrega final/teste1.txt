@@ -1,0 +1,10 @@
+carrega mapa1.txt
+compra p ac d
+compra r ad d
+compra t ae d
+compra l af d
+contrata joaquim
+atribui 1 ac
+avanca 10
+estado
+lposicao ad 1
