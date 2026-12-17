@@ -36,6 +36,16 @@ Material de apoio da Licenciatura em Engenharia Informática (LEI) do ISEC, reun
 - Os trabalhos práticos em "Exemplo de resolução" servem para perceber a estrutura e o nível esperado. **Não os copies**: entregar trabalho de outros é plágio.
 - Os programas das cadeiras mudam. Vê no Nónio a matéria e as regras de avaliação do teu ano.
 
+## Notas obtidas
+
+Para teres uma ideia do nível de cada exemplo de resolução. Vai sendo atualizado à medida que saem as notas.
+
+| Cadeira | Avaliação | Ano | Nota |
+| --- | --- | --- | --- |
+| Sistemas Operativos | Trabalho prático (defesa) | 2026/27 | 75% |
+| Bases de Dados | Teste 2 (SQL) | 2026/27 | 62,5% |
+| Bases de Dados | Teste 1 (Modelo E/R) | 2026/27 | *por sair* |
+
 ## Material que não está aqui
 
 Os autores destes documentos não autorizam a republicação. Pede-os ao docente ou procura-os no Nónio:
